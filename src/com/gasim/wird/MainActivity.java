@@ -22,7 +22,8 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(31, 95, 74));
         prefs = getSharedPreferences("wird", MODE_PRIVATE);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(246, 243, 234));
+        web.setBackgroundColor(Color.rgb(1, 75, 59));
+        getWindow().getDecorView().setBackgroundColor(Color.rgb(1, 75, 59));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

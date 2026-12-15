@@ -35,9 +35,35 @@
   #bar.hide { transform:translateY(-110%); }
   #bar button { background:none; border:0; color:#fff; font-size:17px; font-family:inherit; padding:4px 6px; }
   #count { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.45); color:#fff; padding:3px 12px; border-radius:12px; font-size:14px; pointer-events:none; }
+
+  /* Opening animation: the closed book opens; the green shape and star rise from the spine. */
+  #splash { position:fixed; inset:0; z-index:10; background:#014b3b; display:flex; align-items:center; justify-content:center; transition:opacity .35s; }
+  #splash.out { opacity:0; pointer-events:none; }
+  #splash svg { width:min(78vw,420px); height:auto; overflow:visible; }
+  #splash .half { transform-box:view-box; transform-origin:627px 760px; transform:scaleX(.04); animation:open .9s cubic-bezier(.2,.8,.3,1) .25s forwards; }
+  #splash .leaf { transform-box:view-box; transform-origin:627px 760px; transform:scale(0); opacity:0; animation:rise .8s cubic-bezier(.2,.9,.3,1.1) .55s forwards; }
+  #splash .star { transform-box:view-box; transform-origin:627px 448px; transform:translateY(310px) scale(.2); opacity:0; animation:star .8s cubic-bezier(.2,.9,.3,1.2) .75s forwards; }
+  @keyframes open { to { transform:scaleX(1); } }
+  @keyframes rise { 0% { opacity:0; transform:scale(0); } 30% { opacity:1; } 100% { opacity:1; transform:scale(1); } }
+  @keyframes star { 0% { opacity:0; transform:translateY(310px) scale(.2) rotate(0); } 25% { opacity:1; } 100% { opacity:1; transform:translateY(0) scale(1) rotate(90deg); } }
 </style>
 </head>
 <body>
+<div id="splash"><svg viewBox="200 260 854 700" aria-hidden="true">
+  <g class="leaf" fill="#50b591">
+    <path d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/>
+    <path transform="translate(1254,0) scale(-1,1)" d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/>
+  </g>
+  <g class="half" fill="#f2cc85">
+    <path d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/>
+    <path d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/>
+  </g>
+  <g transform="translate(1254,0) scale(-1,1)"><g class="half" fill="#f2cc85">
+    <path d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/>
+    <path d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/>
+  </g></g>
+  <g class="star"><polygon fill="#fdb33f" points="627,360 643,412 679,397 664,433 712,448 664,463 679,499 643,484 627,536 611,484 575,499 590,463 542,448 590,433 575,397 611,412"/></g>
+</svg></div>
 <div id="update"><span>تحديث جديد متاح</span><button class="btn" id="getUpdate">تحميل</button></div>
 <div id="home"></div>
 <div id="reader">
@@ -187,6 +213,14 @@ document.addEventListener('click', function(e){
 window.addEventListener('hashchange', route);
 route();
 checkUpdate();
+// Hide the opening animation after it plays (about 2 seconds), or at once on tap.
+(function(){
+  var sp = document.getElementById('splash'), gone = false;
+  function hide(){ if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 400); }
+  setTimeout(hide, 1950);
+  sp.addEventListener('click', hide);
+})();
+
 </script>
 </body>
 </html>
