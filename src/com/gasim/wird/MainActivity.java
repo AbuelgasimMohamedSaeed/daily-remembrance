@@ -248,7 +248,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void reload() {
             runOnUiThread(new Runnable() {
-                public void run() { clearHistoryNext = true; web.loadUrl(BASE + "index.html?u=" + System.currentTimeMillis() + "#updated");   // new query = real reload }
+                public void run() {
+                    clearHistoryNext = true;
+                    // A new query string forces a real reload (a "#" change alone would not).
+                    web.loadUrl(BASE + "index.html?u=" + System.currentTimeMillis() + "#updated");
+                }
             });
         }
 
