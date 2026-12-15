@@ -1,4 +1,4 @@
-# daily-remembrance (وردي)
+# daily-remembrance (أذكاري)
 
 Offline Android reader for my daily wird:
 
@@ -10,7 +10,7 @@ It remembers where I stopped and checks GitHub Releases for updates.
 ## Release a new version
 
 1. Raise `versionCode` (and `versionName`) in `AndroidManifest.xml`.
-2. Push to `main`. GitHub Actions builds, signs and publishes release `v<versionCode>` with `Wird.apk`.
+2. Push to `main`. GitHub Actions builds, signs and publishes release `v<versionCode>` with `Adhkari.apk`.
 3. The app shows "تحديث جديد متاح" the next time it is opened.
 
 Signing needs the `KEYSTORE_PASSWORD` repository secret. `wird.jks` is protected by that password.

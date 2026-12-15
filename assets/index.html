@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, user-scalable=yes">
-<title>وردي</title>
+<title>أذكاري</title>
 <style>
   :root { --green:#1f5f4a; --green2:#2f7a60; --bg:#f6f3ea; --card:#fff; --muted:#7a7a70; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -98,7 +98,7 @@ function renderHome(){
     return '<button class="day'+(d===t?' today':'')+(isDone('hizb-'+d)?' ok':'')+'" data-go="hizb-'+d+'">'+HIZB[d].name+'</button>';
   }).join('');
   document.getElementById('home').innerHTML =
-    '<h1>وِردي</h1><div class="date">اليوم: '+h.name+'</div>'+
+    '<h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div>'+
     '<div class="card"><h2>حزب يوم '+h.name+'</h2><div class="sub">فتح الرسول — ص '+ar(h.from)+' إلى '+ar(h.to)+'</div>'+
       '<div class="status">'+status(hid,hi,hs.pages.length)+'<button class="btn" data-go="'+hid+'">'+(hi>0&&!isDone(hid)?'أكمل':'اقرأ')+'</button></div>'+
       '<div class="label">أحزاب الأيام الأخرى:</div><div class="days">'+days+'</div></div>'+

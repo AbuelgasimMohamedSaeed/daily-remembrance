@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds and signs build/Wird.apk. Needs: aapt apksigner dalvik-exchange android-sdk-platform-23 zipalign
+# Builds and signs build/Adhkari.apk. Needs: aapt apksigner dalvik-exchange android-sdk-platform-23 zipalign
 # and the KEYSTORE_PASSWORD environment variable.
 set -e
 cd "$(dirname "$0")"
@@ -12,6 +12,6 @@ dalvik-exchange --dex --output=build/classes.dex build/obj
 aapt package -f -0 webp -M AndroidManifest.xml -S res -A assets -I $JAR -F build/unaligned.apk
 (cd build && aapt add unaligned.apk classes.dex >/dev/null)
 zipalign -f -p 4 build/unaligned.apk build/aligned.apk
-apksigner sign --ks wird.jks --ks-pass env:KEYSTORE_PASSWORD --out build/Wird.apk build/aligned.apk
-apksigner verify build/Wird.apk
-echo "Built build/Wird.apk"
+apksigner sign --ks wird.jks --ks-pass env:KEYSTORE_PASSWORD --out build/Adhkari.apk build/aligned.apk
+apksigner verify build/Adhkari.apk
+echo "Built build/Adhkari.apk"
