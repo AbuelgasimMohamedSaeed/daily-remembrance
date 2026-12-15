@@ -40,16 +40,36 @@
   #bar button { background:none; border:0; color:#fff; font-size:17px; font-family:inherit; padding:4px 6px; }
   #count { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.45); color:#fff; padding:3px 12px; border-radius:12px; font-size:14px; pointer-events:none; }
 
-  /* Opening animation: the closed book opens; the green shape and star rise from the spine. */
-  #splash { position:fixed; inset:0; z-index:10; background:#014b3b; display:flex; align-items:center; justify-content:center; transition:opacity .35s; }
+  /* Opening animation (about 4.5 s): closed book opens, green wisps rise in a spiral and form the shape, the star bursts out. */
+  #splash { position:fixed; inset:0; z-index:10; background:radial-gradient(circle at 50% 45%, #035a47 0%, #014b3b 60%); display:flex; align-items:center; justify-content:center; transition:opacity .45s; }
   #splash.out { opacity:0; pointer-events:none; }
-  #splash svg { width:min(78vw,420px); height:auto; overflow:visible; }
-  #splash .half { transform-box:view-box; transform-origin:627px 760px; transform:scaleX(.04); animation:open .9s cubic-bezier(.2,.8,.3,1) .25s forwards; }
-  #splash .leaf { transform-box:view-box; transform-origin:627px 760px; transform:scale(0); opacity:0; animation:rise .8s cubic-bezier(.2,.9,.3,1.1) .55s forwards; }
-  #splash .star { transform-box:view-box; transform-origin:627px 448px; transform:translateY(310px) scale(.2); opacity:0; animation:star .8s cubic-bezier(.2,.9,.3,1.2) .75s forwards; }
-  @keyframes open { to { transform:scaleX(1); } }
-  @keyframes rise { 0% { opacity:0; transform:scale(0); } 30% { opacity:1; } 100% { opacity:1; transform:scale(1); } }
-  @keyframes star { 0% { opacity:0; transform:translateY(310px) scale(.2) rotate(0); } 25% { opacity:1; } 100% { opacity:1; transform:translateY(0) scale(1) rotate(90deg); } }
+  #splash svg { width:min(80vw,430px); height:auto; overflow:visible; }
+  #splash .A { transform-box:view-box; animation-fill-mode:both; }
+  #splash .book { transform-origin:627px 800px; animation:bookIn .6s ease-out 0s both, slide .7s cubic-bezier(.55,0,.35,1) .65s both; }
+  #splash .rpage { transform-origin:627px 760px; animation:rpage .7s cubic-bezier(.55,0,.35,1) .65s both; }
+  @keyframes rpage { 0% { opacity:0; transform:scaleX(.55); } 10% { opacity:1; } 100% { opacity:1; transform:scaleX(1); } }
+  #splash .cover { transform-origin:627px 760px; animation:coverOpen .7s cubic-bezier(.55,0,.35,1) .65s both; }
+  #splash .left { transform-origin:627px 760px; transform:scaleX(0); animation:leftOpen .7s cubic-bezier(.2,.7,.3,1) 1.33s both; }
+  #splash .sheet { transform-origin:627px 940px; animation:sheetIn .5s ease-out 1.7s both; }
+  #splash .wisp { fill:none; stroke:#8fe0bd; stroke-width:16; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; opacity:0; }
+  #splash .w1 { animation:wisp 1.3s ease-out 1.9s both; }
+  #splash .w2 { animation:wisp 1.3s ease-out 2.02s both; }
+  #splash .w3 { animation:wisp 1.3s ease-out 2.14s both; }
+  #splash .leaf { transform-origin:627px 760px; animation:leafRise 1.1s cubic-bezier(.25,.8,.3,1) 2.25s both; }
+  #splash .glow { transform-origin:627px 448px; animation:glow 1s ease-out 3.15s both; }
+  #splash .rays { transform-origin:627px 448px; animation:rays 1s ease-out 3.15s both; }
+  #splash .star { transform-origin:627px 448px; animation:starPop .7s cubic-bezier(.2,1.4,.4,1) 3.1s both; }
+  @keyframes bookIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes slide { from { translate:-125px 0; } to { translate:0 0; } }
+  @keyframes show { to { opacity:1; } }
+  @keyframes coverOpen { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+  @keyframes leftOpen { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes sheetIn { from { opacity:0; transform:scaleY(.2); } to { opacity:1; transform:none; } }
+  @keyframes wisp { 0% { opacity:0; stroke-dashoffset:1; } 15% { opacity:.9; } 60% { opacity:.8; stroke-dashoffset:0; } 100% { opacity:0; stroke-dashoffset:-.35; } }
+  @keyframes leafRise { 0% { clip-path:inset(100% 0 0 0); transform:rotate(-5deg); opacity:.2; } 55% { transform:rotate(3deg); opacity:1; } 100% { clip-path:inset(0 0 0 0); transform:none; opacity:1; } }
+  @keyframes glow { 0% { opacity:0; transform:scale(.3); } 35% { opacity:1; } 100% { opacity:0; transform:scale(2.2); } }
+  @keyframes rays { 0% { opacity:0; transform:scale(.3) rotate(0); } 35% { opacity:1; } 100% { opacity:0; transform:scale(1.6) rotate(25deg); } }
+  @keyframes starPop { 0% { opacity:0; transform:scale(0) rotate(-90deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
 
   @font-face { font-family:Amiri; font-weight:400; src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2"); }
   @font-face { font-family:Amiri; font-weight:700; src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2"); }
@@ -60,20 +80,32 @@
 </style>
 </head>
 <body>
-<div id="splash"><svg viewBox="200 260 854 700" aria-hidden="true">
-  <g class="leaf" fill="#50b591">
-    <path d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/>
-    <path transform="translate(1254,0) scale(-1,1)" d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/>
+<div id="splash"><svg viewBox="200 250 854 720" aria-hidden="true">
+  <defs>
+    <radialGradient id="gl"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".45" stop-color="#fdb33f" stop-opacity=".45"/><stop offset="1" stop-color="#fdb33f" stop-opacity="0"/></radialGradient>
+    <filter id="air" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <g class="A book">
+    <g class="A glow"><circle cx="627" cy="448" r="120" fill="url(#gl)"/></g>
+    <g filter="url(#air)">
+      <path class="A wisp w1" pathLength="1" d="M627,770 C600,690 470,640 445,540 C425,455 500,390 527,300"/>
+      <path class="A wisp w2" pathLength="1" d="M627,770 C654,690 784,640 809,540 C829,455 754,390 727,300"/>
+      <path class="A wisp w3" pathLength="1" d="M627,770 C580,710 690,660 627,600 C565,545 690,500 627,440 C590,405 650,380 627,340"/>
+    </g>
+    <g class="A leaf" fill="#50b591"><path d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/><path transform="translate(1254,0) scale(-1,1)" d="M626,760 C618,650 470,600 430,500 C400,420 505,350 527,285 C522,345 470,395 482,470 C498,565 620,640 626,760 Z"/></g>
+    <g class="A rays" stroke="#fdb33f" stroke-width="7" stroke-linecap="round"><line x1="627" y1="343" x2="627" y2="283" transform="rotate(0 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(30 627 448)"/><line x1="627" y1="343" x2="627" y2="283" transform="rotate(60 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(90 627 448)"/><line x1="627" y1="343" x2="627" y2="283" transform="rotate(120 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(150 627 448)"/><line x1="627" y1="343" x2="627" y2="283" transform="rotate(180 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(210 627 448)"/><line x1="627" y1="343" x2="627" y2="283" transform="rotate(240 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(270 627 448)"/><line x1="627" y1="343" x2="627" y2="283" transform="rotate(300 627 448)"/><line x1="627" y1="343" x2="627" y2="308" transform="rotate(330 627 448)"/></g>
+    <g class="A star"><polygon fill="#fdb33f" points="627,360 643,412 679,397 664,433 712,448 664,463 679,499 643,484 627,536 611,484 575,499 590,463 542,448 590,433 575,397 611,412"/></g>
+    <g class="A sheet" fill="#f2cc85"><path d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/><path transform="translate(1254,0) scale(-1,1)" d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/></g>
+    <g class="A left" fill="#f2cc85"><path d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/></g>
+    <g class="A rpage" fill="#f2cc85"><path transform="translate(1254,0) scale(-1,1)" d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/></g>
+    <g class="A cover">
+      <rect x="627" y="560" width="250" height="360" rx="10" fill="#0d3b30" stroke="#e8b54a" stroke-width="6"/>
+      <rect x="652" y="585" width="200" height="310" rx="6" fill="none" stroke="#e8b54a" stroke-width="2.5" opacity=".85"/>
+      <rect x="627" y="560" width="22" height="360" fill="#082a22"/>
+      <polygon fill="#e8b54a" transform="translate(752,740) scale(.42) translate(-627,-448)" points="627,360 643,412 679,397 664,433 712,448 664,463 679,499 643,484 627,536 611,484 575,499 590,463 542,448 590,433 575,397 611,412"/>
+      <rect x="877" y="572" width="8" height="340" rx="2" fill="#f2cc85"/>
+    </g>
   </g>
-  <g class="half" fill="#f2cc85">
-    <path d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/>
-    <path d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/>
-  </g>
-  <g transform="translate(1254,0) scale(-1,1)"><g class="half" fill="#f2cc85">
-    <path d="M620,760 C560,680 430,622 322,632 Q312,634 308,645 L228,850 Q226,862 240,858 C350,815 510,830 620,935 Z"/>
-    <path d="M224,930 C290,872 470,860 606,943 C470,905 330,903 224,930 Z"/>
-  </g></g>
-  <g class="star"><polygon fill="#fdb33f" points="627,360 643,412 679,397 664,433 712,448 664,463 679,499 643,484 627,536 611,484 575,499 590,463 542,448 590,433 575,397 611,412"/></g>
 </svg></div>
 <div id="update"><span>تحديث جديد متاح</span><button class="btn" id="getUpdate">تحميل</button></div>
 <div id="home"></div>
@@ -255,11 +287,11 @@ document.addEventListener('click', function(e){
 window.addEventListener('hashchange', route);
 route();
 checkUpdate();
-// Hide the opening animation after it plays (about 2 seconds), or at once on tap.
+// Hide the opening animation after it plays (about 4.5 seconds), or at once on tap.
 (function(){
   var sp = document.getElementById('splash'), gone = false;
   function hide(){ if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 400); }
-  setTimeout(hide, 1950);
+  setTimeout(hide, 4300);
   sp.addEventListener('click', hide);
 })();
 
