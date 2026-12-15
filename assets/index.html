@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, user-scalable=yes">
+<title>وردي</title>
+<style>
+  :root { --green:#1f5f4a; --green2:#2f7a60; --bg:#f6f3ea; --card:#fff; --muted:#7a7a70; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); font-family:"Noto Naskh Arabic","Noto Sans Arabic",sans-serif; color:#222; }
+  #home { padding:28px 18px 40px; max-width:560px; margin:0 auto; }
+  h1 { margin:0; font-size:34px; color:var(--green); }
+  .date { color:var(--muted); margin:4px 0 22px; font-size:17px; }
+  .card { background:var(--card); border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-right:6px solid var(--green); }
+  .card h2 { margin:0 0 6px; font-size:24px; }
+  .card .sub { color:var(--muted); font-size:15px; }
+  .card .status { margin-top:14px; display:flex; align-items:center; justify-content:space-between; }
+  .btn { background:var(--green); color:#fff; border:0; border-radius:12px; padding:12px 22px; font-size:18px; font-family:inherit; }
+  .done { color:var(--green); font-weight:bold; font-size:17px; }
+  .days { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .day { border:1px solid #cfd8d2; background:#fff; border-radius:20px; padding:6px 12px; font-size:15px; font-family:inherit; color:#333; }
+  .day.today { background:var(--green); color:#fff; border-color:var(--green); }
+  .day.ok::after { content:" ✓"; }
+  .label { color:var(--muted); font-size:14px; margin-top:14px; }
+  #update { display:none; background:#fff6dc; border:1px solid #e6c766; border-radius:14px; padding:12px 16px; margin:16px auto -12px; width:calc(100% - 36px); max-width:524px; align-items:center; justify-content:space-between; font-size:16px; }
+
+  #reader { position:fixed; inset:0; background:#fff; display:none; }
+  #pager { display:flex; flex-direction:row; overflow-x:auto; overflow-y:hidden; height:100%; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  #pager::-webkit-scrollbar { display:none; }
+  .pg { flex:0 0 100vw; width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; padding:4px; }
+  .pg img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  .end { flex-direction:column; gap:18px; text-align:center; background:var(--bg); }
+  .end .big { font-size:30px; color:var(--green); font-weight:bold; }
+  #bar { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:rgba(31,95,74,.94); color:#fff; font-size:17px; transition:transform .2s; }
+  #bar.hide { transform:translateY(-110%); }
+  #bar button { background:none; border:0; color:#fff; font-size:17px; font-family:inherit; padding:4px 6px; }
+  #count { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.45); color:#fff; padding:3px 12px; border-radius:12px; font-size:14px; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="update"><span>تحديث جديد متاح</span><button class="btn" id="getUpdate">تحميل</button></div>
+<div id="home"></div>
+<div id="reader">
+  <div id="pager"></div>
+  <div id="bar" class="hide"><button id="back">→ رجوع</button><span id="title"></span><span id="pnum"></span></div>
+  <div id="count"></div>
+</div>
+<script>
+// Book page ranges of فتح الرسول, keyed by JS weekday (0 = Sunday ... 6 = Saturday).
+// A hizb that starts mid-page shares that page with the day before.
+var HIZB = {
+  6: {name:'السبت',    from:7,   to:33},
+  0: {name:'الأحد',    from:33,  to:57},
+  1: {name:'الاثنين',  from:57,  to:78},
+  2: {name:'الثلاثاء', from:79,  to:105},
+  3: {name:'الأربعاء', from:105, to:128},
+  4: {name:'الخميس',   from:128, to:151},
+  5: {name:'الجمعة',   from:151, to:178}
+};
+var WEEK = [6,0,1,2,3,4,5]; // Saturday first, as in the book
+var RESUME_HOURS = 20;      // a stopped place is kept this long
+
+var store = {
+  get: function(k){ try { var v = window.Android ? Android.get(k) : localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  set: function(k,v){ var s = JSON.stringify(v); try { window.Android ? Android.set(k,s) : localStorage.setItem(k,s); } catch(e){} }
+};
+function keepOn(on){ try { window.Android && Android.keepOn(on); } catch(e){} }
+function ar(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function pad3(n){ return ('00'+n).slice(-3); }
+
+function section(id){
+  if (id === 'baqarah') {
+    var pages=[]; for (var p=2;p<=49;p++) pages.push({src:'baqarah/'+pad3(p)+'.webp', num:p});
+    return {id:id, title:'سورة البقرة', pages:pages};
+  }
+  var d = +id.split('-')[1], h = HIZB[d], pages=[];
+  for (var p=h.from;p<=h.to;p++) pages.push({src:'fath/'+pad3(p)+'.webp', num:p});
+  return {id:id, title:'حزب يوم '+h.name, pages:pages};
+}
+function isDone(id){ return store.get('done:'+id) === todayKey(); }
+function resumeIndex(id){
+  var s = store.get('pos:'+id);
+  if (!s || (Date.now()-s.t) > RESUME_HOURS*3600e3) return 0;
+  return s.i;
+}
+
+function renderHome(){
+  keepOn(false);
+  var t = new Date().getDay(), h = HIZB[t];
+  var hid = 'hizb-'+t, hs = section(hid), hi = resumeIndex(hid);
+  var bi = resumeIndex('baqarah');
+  function status(id, idx, total){
+    if (isDone(id)) return '<span class="done">✓ تم اليوم</span>';
+    return idx>0 ? '<span class="sub">توقفت عند صفحة '+ar(idx+1)+' من '+ar(total)+'</span>' : '<span class="sub">'+ar(total)+' صفحة</span>';
+  }
+  var days = WEEK.map(function(d){
+    return '<button class="day'+(d===t?' today':'')+(isDone('hizb-'+d)?' ok':'')+'" data-go="hizb-'+d+'">'+HIZB[d].name+'</button>';
+  }).join('');
+  document.getElementById('home').innerHTML =
+    '<h1>وِردي</h1><div class="date">اليوم: '+h.name+'</div>'+
+    '<div class="card"><h2>حزب يوم '+h.name+'</h2><div class="sub">فتح الرسول — ص '+ar(h.from)+' إلى '+ar(h.to)+'</div>'+
+      '<div class="status">'+status(hid,hi,hs.pages.length)+'<button class="btn" data-go="'+hid+'">'+(hi>0&&!isDone(hid)?'أكمل':'اقرأ')+'</button></div>'+
+      '<div class="label">أحزاب الأيام الأخرى:</div><div class="days">'+days+'</div></div>'+
+    '<div class="card"><h2>سورة البقرة</h2><div class="sub">المصحف المدني — ص ٢ إلى ٤٩</div>'+
+      '<div class="status">'+status('baqarah',bi,48)+'<button class="btn" data-go="baqarah">'+(bi>0&&!isDone('baqarah')?'أكمل':'اقرأ')+'</button></div></div>';
+  document.getElementById('home').style.display='block';
+  document.getElementById('reader').style.display='none';
+  document.getElementById('update').style.visibility='visible';
+}
+
+var cur = null, io = null, loader = null, saveTimer = null;
+function openReader(id){
+  var s = section(id), start = resumeIndex(id);
+  if (isDone(id)) start = 0;
+  cur = {s:s, i:start};
+  var pager = document.getElementById('pager');
+  pager.innerHTML = s.pages.map(function(p,i){
+    return '<div class="pg" data-i="'+i+'"><img data-src="'+p.src+'" alt=""></div>';
+  }).join('') + '<div class="pg end" data-i="'+s.pages.length+'"><div class="big">تقبّل الله</div><div>أتممت '+s.title+'</div><button class="btn" id="finish">✓ رجوع</button></div>';
+  document.getElementById('title').textContent = s.title;
+  document.getElementById('home').style.display='none';
+  document.getElementById('update').style.visibility='hidden';
+  document.getElementById('reader').style.display='block';
+  keepOn(true);
+
+  if (io) io.disconnect(); if (loader) loader.disconnect();
+  // load images only when within two screens of view
+  loader = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ var img=e.target.querySelector('img'); if (img && !img.src) img.src = img.dataset.src; } });
+  }, {root:pager, rootMargin:'0px 200% 0px 200%'});
+  io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) onPage(+e.target.dataset.i); });
+  }, {root:pager, threshold:0.6});
+  Array.prototype.forEach.call(pager.children, function(c){ loader.observe(c); io.observe(c); });
+  requestAnimationFrame(function(){ pager.children[start].scrollIntoView({inline:'start', block:'nearest'}); onPage(start); });
+}
+function onPage(i){
+  if (!cur) return;
+  cur.i = i;
+  var n = cur.s.pages.length;
+  var c = document.getElementById('count');
+  if (i >= n) {
+    c.style.display='none';
+    store.set('done:'+cur.s.id, todayKey());
+    store.set('pos:'+cur.s.id, null);
+    return;
+  }
+  c.style.display='block';
+  c.textContent = ar(i+1)+' / '+ar(n);
+  document.getElementById('pnum').textContent = 'ص '+ar(cur.s.pages[i].num);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ store.set('pos:'+cur.s.id, {i:i, t:Date.now()}); }, 400);
+}
+
+// Update check: once every 6 hours, looks at the latest GitHub release (tag v<versionCode>).
+var RELEASES = 'https://api.github.com/repos/AbuelgasimMohamedSaeed/daily-remembrance/releases/latest';
+function appVersion(){ try { return window.Android ? Android.version() : 0; } catch(e){ return 0; } }
+function showUpdate(u){
+  var mine = appVersion();
+  if (u && mine && u.code > mine) { var b=document.getElementById('update'); b.style.display='flex'; b.dataset.url=u.url; }
+}
+function checkUpdate(){
+  var u = store.get('update');
+  showUpdate(u);
+  if (u && Date.now()-u.t < 6*3600e3) return;
+  fetch(RELEASES).then(function(r){ return r.ok ? r.json() : null; }).then(function(rel){
+    if (!rel || !rel.tag_name) return;
+    var apk = (rel.assets||[]).filter(function(a){ return /\.apk$/.test(a.name); })[0];
+    if (!apk) return;
+    var info = {t:Date.now(), code:parseInt(rel.tag_name.replace(/\D/g,''),10)||0, url:apk.browser_download_url};
+    store.set('update', info); showUpdate(info);
+  }).catch(function(){});
+}
+
+function route(){
+  var h = location.hash.slice(1);
+  if (h === 'baqarah' || /^hizb-[0-6]$/.test(h)) openReader(h); else { cur = null; renderHome(); }
+}
+document.addEventListener('click', function(e){
+  var go = e.target.closest('[data-go]');
+  if (go) { location.hash = go.dataset.go; return; }
+  if (e.target.id === 'back' || e.target.id === 'finish') { history.back(); return; }
+  if (e.target.id === 'getUpdate') { var url=document.getElementById('update').dataset.url; try { Android.openUrl(url); } catch(err) {} return; }
+  if (e.target.closest('.pg')) document.getElementById('bar').classList.toggle('hide');
+});
+window.addEventListener('hashchange', route);
+route();
+checkUpdate();
+</script>
+</body>
+</html>
