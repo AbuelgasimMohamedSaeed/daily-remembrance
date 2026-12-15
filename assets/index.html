@@ -22,6 +22,10 @@
   .day.today { background:var(--green); color:#fff; border-color:var(--green); }
   .day.ok::after { content:" ✓"; }
   .label { color:var(--muted); font-size:14px; margin-top:14px; }
+  #home { padding-bottom:96px; }
+  #tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #e2ddd0; z-index:5; }
+  #tabs button { flex:1; border:0; background:none; font-family:inherit; font-size:17px; padding:14px 0 16px; color:var(--muted); border-top:3px solid transparent; }
+  #tabs button.on { color:var(--green); font-weight:bold; border-top-color:var(--green); }
   #update { display:none; background:#fff6dc; border:1px solid #e6c766; border-radius:14px; padding:12px 16px; margin:16px auto -12px; width:calc(100% - 36px); max-width:524px; align-items:center; justify-content:space-between; font-size:16px; }
 
   #reader { position:fixed; inset:0; background:#fff; display:none; }
@@ -46,6 +50,13 @@
   @keyframes open { to { transform:scaleX(1); } }
   @keyframes rise { 0% { opacity:0; transform:scale(0); } 30% { opacity:1; } 100% { opacity:1; transform:scale(1); } }
   @keyframes star { 0% { opacity:0; transform:translateY(310px) scale(.2) rotate(0); } 25% { opacity:1; } 100% { opacity:1; transform:translateY(0) scale(1) rotate(90deg); } }
+
+  @font-face { font-family:Amiri; font-weight:400; src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2"); }
+  @font-face { font-family:Amiri; font-weight:700; src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2"); }
+  .pg.text { align-items:stretch; padding:0; background:#fffdf6; }
+  .duaa { width:100%; height:100%; overflow-y:auto; font-family:Amiri,serif; font-size:25px; line-height:2.2; text-align:justify; padding:28px 20px 70px; color:#1b1b1b; }
+  .duaa h3 { font-family:Amiri,serif; font-weight:700; color:#1f5f4a; text-align:center; font-size:24px; margin:0 0 14px; border-bottom:1px solid #d8cfae; padding-bottom:10px; }
+  .duaa .rep { display:block; text-align:center; font-weight:700; color:#1f5f4a; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -66,6 +77,7 @@
 </svg></div>
 <div id="update"><span>تحديث جديد متاح</span><button class="btn" id="getUpdate">تحميل</button></div>
 <div id="home"></div>
+<div id="tabs"><button data-tab="fath">فتح الرسول</button><button data-tab="baqarah">سورة البقرة</button></div>
 <div id="reader">
   <div id="pager"></div>
   <div id="bar" class="hide"><button id="back">→ رجوع</button><span id="title"></span><span id="pnum"></span></div>
@@ -82,6 +94,25 @@ var HIZB = {
   3: {name:'الأربعاء', from:105, to:128},
   4: {name:'الخميس',   from:128, to:151},
   5: {name:'الجمعة',   from:151, to:178}
+};
+// The two du'as of فتح الرسول (book page ط), typed from the book with full tashkeel.
+var DUAA = {
+  open: '<h3>دَعْوَةُ افْتِتَاحِ فَتْحِ الرَّسُولِ لِبَعْضِهِمْ</h3>'+
+    'اللَّهُمَّ بِجَاهِ نَبِيِّكَ سَيِّدِنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَمَكَانَتِهِ لَدَيْكَ، وَمَحَبَّتِكَ لَهُ، وَمَحَبَّتِهِ لَكَ، '+
+    'أَسْأَلُكَ أَنْ تُصَلِّيَ وَتُسَلِّمَ عَلَيْهِ وَعَلَى آلِهِ وَصَحْبِهِ، وَضَاعِفِ اللَّهُمَّ مَحَبَّتِي فِيهِ، وَعَرِّفْنِي اللَّهُمَّ بِحَقِّهِ وَرُتْبَتِهِ، '+
+    'فَاجْمَعْنِي عَلَيْهِ، وَمَتِّعْنِي بِرُؤْيَتِهِ، وَأَسْعِدْنِي بِمُكَالَمَتِهِ، وَارْفَعْ عَنِّي الْعَوَائِقَ وَالْعَلَائِقَ وَالْحِجَابَ وَالْوَسَائِطَ، '+
+    'وَشَنِّفْ سَمْعِي مَعَهُ بِلَذِيذِ الْخِطَابِ، وَهَيِّئْنِي لِلتَّلَقِّي مِنْهُ، وَأَهِّلْنِي لِخِدْمَتِهِ، وَاجْعَلْنِي مِنْ أَهْلِ خُصُوصِيَّتِهِ، '+
+    'وَاجْعَلْ صَلَاتِي عَلَيْهِ نُورًا نَيِّرًا كَامِلًا مُكَمَّلًا طَاهِرًا مُطَهَّرًا، مَاحِيًا كُلَّ ظُلْمٍ وَظُلْمَةٍ وَشَكٍّ وَشِرْكٍ وَكُفْرٍ وَوِزْرٍ وَزُورٍ، '+
+    'وَاجْعَلْهَا سَبَبًا لِلتَّمْحِيصِ، وَمَرْقًى لِأَنَالَ بِهَا أَعْلَى مَقَامِ الْإِخْلَاصِ وَالتَّخْصِيصِ، حَتَّى لَا تَبْقَى فِيَّ رَبَّانِيَّةٌ لِغَيْرِكَ، '+
+    'وَحَتَّى أَصْلُحَ لِحَضْرَتِكَ، وَأَكُونَ مِنْ أَهْلِ خُصُوصِيَّتِكَ، مُسْتَمْسِكًا بِآدَابِهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، '+
+    'وَمُسْتَمِدًّا مِنْ حَضْرَتِهِ الْعَالِيَةِ فِي كُلِّ وَقْتٍ وَحِينٍ.'+
+    '<span class="rep">يَا اللَّهُ يَا نُورُ يَا حَقُّ يَا مُبِينُ (ثَلَاثًا)</span>',
+  close: '<h3>هَذَا دُعَاءُ الْخِتَامِ يُقْرَأُ بَعْدَ التِّلَاوَةِ</h3>'+
+    'اللَّهُمَّ إِنِّي أَسْأَلُكَ مَجَامِعَ الْخَيْرِ وَكِفَايَةَ الشَّرِّ، وَبِبَرَكَةِ الصَّلَاةِ عَلَى النَّبِيِّ الْكَرِيمِ، وَبِحُرْمَةِ الصَّلَاةِ عَلَيْهِ وَالتَّعْظِيمِ، '+
+    'اجْعَلِ اللَّهُمَّ شُهُودَهُ فِي عَالَمِ الظُّهُورِ وَالْبُطُونِ، فِي جَمِيعِ حَرَكَاتِي وَسَكَنَاتِي، ظَاهِرًا وَبَاطِنًا، يَقَظَةً وَمَنَامًا، '+
+    'هِيَ جَزَائِيَ الْمَخْزُونُ، وَعَلِّمْنِي مِنْ سِرِّكَ الْمَكْنُونِ، يَا مَنْ أَمْرُهُ بَيْنَ الْكَافِ وَالنُّونِ، '+
+    'اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ مِنَ الزَّلَّاتِ، وَمَا أَعْلَمُ مِنَ السَّيِّئَاتِ، وَاحْفَظْنِي بِتَرْكِ الْمَعَاصِي مُدَّةَ الْحَيَاةِ، '+
+    'وَاكْفِنِي شَرَّ نَفْسِي وَأَعْدَائِي فِي جَمِيعِ اللَّحَظَاتِ.'
 };
 var WEEK = [6,0,1,2,3,4,5]; // Saturday first, as in the book
 var RESUME_HOURS = 20;      // a stopped place is kept this long
@@ -100,10 +131,10 @@ function section(id){
     var pages=[]; for (var p=2;p<=49;p++) pages.push({src:'baqarah/'+pad3(p)+'.webp', num:p});
     return {id:id, title:'سورة البقرة', pages:pages};
   }
-  // Each day: opening du'a, then the day's hizb, then the closing du'a (book page ط).
-  var d = +id.split('-')[1], h = HIZB[d], pages=[{src:'duaa/open.webp', label:'دعاء الافتتاح'}];
+  // Each day: opening du'a, then the day's hizb, then the closing du'a.
+  var d = +id.split('-')[1], h = HIZB[d], pages=[{text:'open', label:'دعاء الافتتاح'}];
   for (var p=h.from;p<=h.to;p++) pages.push({src:'fath/'+pad3(p)+'.webp', num:p});
-  pages.push({src:'duaa/close.webp', label:'دعاء الختام'});
+  pages.push({text:'close', label:'دعاء الختام'});
   return {id:id, title:'حزب يوم '+h.name, pages:pages};
 }
 function isDone(id){ return store.get('done:'+id) === todayKey(); }
@@ -125,13 +156,18 @@ function renderHome(){
   var days = WEEK.map(function(d){
     return '<button class="day'+(d===t?' today':'')+(isDone('hizb-'+d)?' ok':'')+'" data-go="hizb-'+d+'">'+HIZB[d].name+'</button>';
   }).join('');
-  document.getElementById('home').innerHTML =
-    '<h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div>'+
+  var tab = store.get('tab') || 'fath';
+  var fathCard =
     '<div class="card"><h2>حزب يوم '+h.name+'</h2><div class="sub">فتح الرسول — ص '+ar(h.from)+' إلى '+ar(h.to)+'</div>'+
       '<div class="status">'+status(hid,hi,hs.pages.length)+'<button class="btn" data-go="'+hid+'">'+(hi>0&&!isDone(hid)?'أكمل':'اقرأ')+'</button></div>'+
-      '<div class="label">أحزاب الأيام الأخرى:</div><div class="days">'+days+'</div></div>'+
+      '<div class="label">أحزاب الأيام الأخرى:</div><div class="days">'+days+'</div></div>';
+  var baqCard =
     '<div class="card"><h2>سورة البقرة</h2><div class="sub">المصحف المدني — ص ٢ إلى ٤٩</div>'+
       '<div class="status">'+status('baqarah',bi,48)+'<button class="btn" data-go="baqarah">'+(bi>0&&!isDone('baqarah')?'أكمل':'اقرأ')+'</button></div></div>';
+  document.getElementById('home').innerHTML =
+    '<h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div>' + (tab === 'baqarah' ? baqCard : fathCard);
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
+  document.getElementById('tabs').style.display='flex';
   document.getElementById('home').style.display='block';
   document.getElementById('reader').style.display='none';
   document.getElementById('update').style.visibility='visible';
@@ -144,11 +180,13 @@ function openReader(id){
   cur = {s:s, i:start};
   var pager = document.getElementById('pager');
   pager.innerHTML = s.pages.map(function(p,i){
+    if (p.text) return '<div class="pg text" data-i="'+i+'"><div class="duaa">'+DUAA[p.text]+'</div></div>';
     return '<div class="pg" data-i="'+i+'"><img data-src="'+p.src+'" alt=""></div>';
   }).join('') + '<div class="pg end" data-i="'+s.pages.length+'"><div class="big">تقبّل الله</div><div>أتممت '+s.title+'</div><button class="btn" id="finish">✓ رجوع</button></div>';
   document.getElementById('title').textContent = s.title;
   document.getElementById('home').style.display='none';
   document.getElementById('update').style.visibility='hidden';
+  document.getElementById('tabs').style.display='none';
   document.getElementById('reader').style.display='block';
   keepOn(true);
 
@@ -208,6 +246,8 @@ function route(){
 document.addEventListener('click', function(e){
   var go = e.target.closest('[data-go]');
   if (go) { location.hash = go.dataset.go; return; }
+  var tb = e.target.closest('[data-tab]');
+  if (tb) { store.set('tab', tb.dataset.tab); renderHome(); return; }
   if (e.target.id === 'back' || e.target.id === 'finish') { history.back(); return; }
   if (e.target.id === 'getUpdate') { var url=document.getElementById('update').dataset.url; try { Android.openUrl(url); } catch(err) {} return; }
   if (e.target.closest('.pg')) document.getElementById('bar').classList.toggle('hide');
