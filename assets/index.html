@@ -100,8 +100,10 @@ function section(id){
     var pages=[]; for (var p=2;p<=49;p++) pages.push({src:'baqarah/'+pad3(p)+'.webp', num:p});
     return {id:id, title:'سورة البقرة', pages:pages};
   }
-  var d = +id.split('-')[1], h = HIZB[d], pages=[];
+  // Each day: opening du'a, then the day's hizb, then the closing du'a (book page ط).
+  var d = +id.split('-')[1], h = HIZB[d], pages=[{src:'duaa/open.webp', label:'دعاء الافتتاح'}];
   for (var p=h.from;p<=h.to;p++) pages.push({src:'fath/'+pad3(p)+'.webp', num:p});
+  pages.push({src:'duaa/close.webp', label:'دعاء الختام'});
   return {id:id, title:'حزب يوم '+h.name, pages:pages};
 }
 function isDone(id){ return store.get('done:'+id) === todayKey(); }
@@ -174,7 +176,7 @@ function onPage(i){
   }
   c.style.display='block';
   c.textContent = ar(i+1)+' / '+ar(n);
-  document.getElementById('pnum').textContent = 'ص '+ar(cur.s.pages[i].num);
+  var pg = cur.s.pages[i]; document.getElementById('pnum').textContent = pg.label || ('ص '+ar(pg.num));
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){ store.set('pos:'+cur.s.id, {i:i, t:Date.now()}); }, 400);
 }
