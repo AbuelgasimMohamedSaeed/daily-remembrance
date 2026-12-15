@@ -23,6 +23,15 @@
   .day.ok::after { content:" ✓"; }
   .label { color:var(--muted); font-size:14px; margin-top:14px; }
   #home { padding-bottom:96px; }
+  .top { display:flex; align-items:flex-start; justify-content:space-between; }
+  .menu { background:none; border:0; font-size:30px; line-height:1; color:var(--green); padding:4px 6px; font-family:inherit; }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+  .settings-head h1 { font-size:28px; }
+  .link { background:none; border:0; color:var(--green); font-size:18px; font-family:inherit; padding:4px; }
+  .row { display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:17px; }
+  #updMsg { margin-top:14px; font-size:16px; min-height:22px; }
+  #updMsg.ok { color:var(--green); font-weight:bold; }
+  #updMsg.err { color:#a0522d; }
   #tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #e2ddd0; z-index:5; }
   #tabs button { flex:1; border:0; background:none; font-family:inherit; font-size:17px; padding:14px 0 16px; color:var(--muted); border-top:3px solid transparent; }
   #tabs button.on { color:var(--green); font-weight:bold; border-top-color:var(--green); }
@@ -197,12 +206,13 @@ function renderHome(){
     '<div class="card"><h2>سورة البقرة</h2><div class="sub">المصحف المدني — ص ٢ إلى ٤٩</div>'+
       '<div class="status">'+status('baqarah',bi,48)+'<button class="btn" data-go="baqarah">'+(bi>0&&!isDone('baqarah')?'أكمل':'اقرأ')+'</button></div></div>';
   document.getElementById('home').innerHTML =
-    '<h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div>' + (tab === 'baqarah' ? baqCard : fathCard);
+    '<div class="top"><div><h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div></div><button class="menu" data-go="settings" aria-label="الإعدادات">☰</button></div>' + (tab === 'baqarah' ? baqCard : fathCard);
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
   document.getElementById('tabs').style.display='flex';
   document.getElementById('home').style.display='block';
   document.getElementById('reader').style.display='none';
   document.getElementById('update').style.visibility='visible';
+  showUpdate(store.get('update'));
 }
 
 var cur = null, io = null, loader = null, saveTimer = null;
@@ -258,22 +268,52 @@ function showUpdate(u){
   var mine = appVersion();
   if (u && mine && u.code > mine) { var b=document.getElementById('update'); b.style.display='flex'; b.dataset.url=u.url; }
 }
-function checkUpdate(){
-  var u = store.get('update');
-  showUpdate(u);
-  if (u && Date.now()-u.t < 6*3600e3) return;
+function appVersionName(){ try { return window.Android && Android.versionName ? Android.versionName() : '—'; } catch(e){ return '—'; } }
+// Asks GitHub for the latest release. done(info) gets {code, name, url} or null if offline.
+function fetchLatest(done){
   fetch(RELEASES).then(function(r){ return r.ok ? r.json() : null; }).then(function(rel){
-    if (!rel || !rel.tag_name) return;
+    if (!rel || !rel.tag_name) return done(null);
     var apk = (rel.assets||[]).filter(function(a){ return /\.apk$/.test(a.name); })[0];
-    if (!apk) return;
-    var info = {t:Date.now(), code:parseInt(rel.tag_name.replace(/\D/g,''),10)||0, url:apk.browser_download_url};
-    store.set('update', info); showUpdate(info);
-  }).catch(function(){});
+    if (!apk) return done(null);
+    var info = {t:Date.now(), code:parseInt(rel.tag_name.replace(/\D/g,''),10)||0, name:String(rel.name||'').split(' ').pop(), url:apk.browser_download_url};
+    store.set('update', info); done(info);
+  }).catch(function(){ done(null); });
+}
+// Runs every time the app opens; shows the bar when a newer version exists.
+function checkUpdate(){
+  showUpdate(store.get('update'));
+  fetchLatest(function(info){ if (info) showUpdate(info); });
+}
+
+function renderSettings(){
+  keepOn(false);
+  document.getElementById('home').innerHTML =
+    '<div class="settings-head"><h1>الإعدادات</h1><button class="link" id="setBack">→ رجوع</button></div>'+
+    '<div class="card"><h2>التحديثات</h2>'+
+      '<div class="row"><span>الإصدار الحالي</span><b>'+ar(appVersionName())+'</b></div>'+
+      '<div class="status"><span></span><button class="btn" id="checkNow">تحقق من التحديثات</button></div>'+
+      '<div id="updMsg"></div></div>';
+  document.getElementById('home').style.display='block';
+  document.getElementById('reader').style.display='none';
+  document.getElementById('tabs').style.display='none';
+  document.getElementById('update').style.display='none';
+}
+function manualCheck(){
+  var m = document.getElementById('updMsg'); m.className=''; m.textContent='جارٍ التحقق…';
+  fetchLatest(function(info){
+    if (!info) { m.className='err'; m.textContent='تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.'; return; }
+    if (info.code > appVersion()) {
+      m.className=''; m.innerHTML='يوجد إصدار جديد '+ar(info.name)+' <button class="btn" id="getUpdate2" style="margin-right:10px">تحميل</button>';
+      document.getElementById('update').dataset.url = info.url;
+    } else { m.className='ok'; m.textContent='✓ لديك أحدث إصدار'; }
+  });
 }
 
 function route(){
   var h = location.hash.slice(1);
-  if (h === 'baqarah' || /^hizb-[0-6]$/.test(h)) openReader(h); else { cur = null; renderHome(); }
+  if (h === 'baqarah' || /^hizb-[0-6]$/.test(h)) openReader(h);
+  else if (h === 'settings') { cur = null; renderSettings(); }
+  else { cur = null; renderHome(); }
 }
 document.addEventListener('click', function(e){
   var go = e.target.closest('[data-go]');
@@ -281,6 +321,9 @@ document.addEventListener('click', function(e){
   var tb = e.target.closest('[data-tab]');
   if (tb) { store.set('tab', tb.dataset.tab); renderHome(); return; }
   if (e.target.id === 'back' || e.target.id === 'finish') { history.back(); return; }
+  if (e.target.id === 'setBack') { history.back(); return; }
+  if (e.target.id === 'checkNow') { manualCheck(); return; }
+  if (e.target.id === 'getUpdate2') { try { Android.openUrl(document.getElementById('update').dataset.url); } catch(err) {} return; }
   if (e.target.id === 'getUpdate') { var url=document.getElementById('update').dataset.url; try { Android.openUrl(url); } catch(err) {} return; }
   if (e.target.closest('.pg')) document.getElementById('bar').classList.toggle('hide');
 });

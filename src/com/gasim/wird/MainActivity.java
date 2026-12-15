@@ -56,6 +56,12 @@ public class MainActivity extends Activity {
             catch (Exception e) { return 0; }
         }
 
+        @JavascriptInterface
+        public String versionName() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (Exception e) { return ""; }
+        }
+
         /** Opens the new APK link in the browser, which downloads it and hands it to the installer. */
         @JavascriptInterface
         public void openUrl(String url) {
