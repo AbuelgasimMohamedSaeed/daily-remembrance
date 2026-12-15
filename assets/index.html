@@ -1,54 +1,147 @@
 <!DOCTYPE html>
+<!-- adhkari-web -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4, user-scalable=yes, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>أذكاري</title>
 <style>
-  :root { --green:#1f5f4a; --green2:#2f7a60; --bg:#f6f3ea; --card:#fff; --muted:#7a7a70; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; background:var(--bg); font-family:"Noto Naskh Arabic","Noto Sans Arabic",sans-serif; color:#222; }
-  #home { padding:28px 18px 40px; max-width:560px; margin:0 auto; }
-  h1 { margin:0; font-size:34px; color:var(--green); }
-  .date { color:var(--muted); margin:4px 0 22px; font-size:17px; }
-  .card { background:var(--card); border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-right:6px solid var(--green); }
-  .card h2 { margin:0 0 6px; font-size:24px; }
-  .card .sub { color:var(--muted); font-size:15px; }
-  .card .status { margin-top:14px; display:flex; align-items:center; justify-content:space-between; }
-  .btn { background:var(--green); color:#fff; border:0; border-radius:12px; padding:12px 22px; font-size:18px; font-family:inherit; }
-  .done { color:var(--green); font-weight:bold; font-size:17px; }
-  .days { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
-  .day { border:1px solid #cfd8d2; background:#fff; border-radius:20px; padding:6px 12px; font-size:15px; font-family:inherit; color:#333; }
-  .day.today { background:var(--green); color:#fff; border-color:var(--green); }
-  .day.ok::after { content:" ✓"; }
-  .label { color:var(--muted); font-size:14px; margin-top:14px; }
-  #home { padding-bottom:96px; }
-  .top { display:flex; align-items:flex-start; justify-content:space-between; }
-  .menu { background:none; border:0; font-size:30px; line-height:1; color:var(--green); padding:4px 6px; font-family:inherit; }
-  .settings-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
-  .settings-head h1 { font-size:28px; }
-  .link { background:none; border:0; color:var(--green); font-size:18px; font-family:inherit; padding:4px; }
-  .row { display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:17px; }
-  #updMsg { margin-top:14px; font-size:16px; min-height:22px; }
-  #updMsg.ok { color:var(--green); font-weight:bold; }
-  #updMsg.err { color:#a0522d; }
-  #tabs { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid #e2ddd0; z-index:5; }
-  #tabs button { flex:1; border:0; background:none; font-family:inherit; font-size:17px; padding:14px 0 16px; color:var(--muted); border-top:3px solid transparent; }
-  #tabs button.on { color:var(--green); font-weight:bold; border-top-color:var(--green); }
-  #update { display:none; background:#fff6dc; border:1px solid #e6c766; border-radius:14px; padding:12px 16px; margin:16px auto -12px; width:calc(100% - 36px); max-width:524px; align-items:center; justify-content:space-between; font-size:16px; }
+/* ───────────── Fonts (bundled in the app, work offline) ───────────── */
+@font-face { font-family:Plex; font-weight:400; src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2"); }
+@font-face { font-family:Plex; font-weight:500; src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2"); }
+@font-face { font-family:Plex; font-weight:600; src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2"); }
+@font-face { font-family:Plex; font-weight:700; src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2"); }
+@font-face { font-family:Amiri; font-weight:400; src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2"); }
+@font-face { font-family:Amiri; font-weight:700; src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2"); }
 
-  #reader { position:fixed; inset:0; background:#fff; display:none; }
-  #pager { display:flex; flex-direction:row; overflow-x:auto; overflow-y:hidden; height:100%; scroll-snap-type:x mandatory; scrollbar-width:none; }
-  #pager::-webkit-scrollbar { display:none; }
-  .pg { flex:0 0 100vw; width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; padding:4px; }
-  .pg img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
-  .end { flex-direction:column; gap:18px; text-align:center; background:var(--bg); }
-  .end .big { font-size:30px; color:var(--green); font-weight:bold; }
-  #bar { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:rgba(31,95,74,.94); color:#fff; font-size:17px; transition:transform .2s; }
-  #bar.hide { transform:translateY(-110%); }
-  #bar button { background:none; border:0; color:#fff; font-size:17px; font-family:inherit; padding:4px 6px; }
-  #count { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.45); color:#fff; padding:3px 12px; border-radius:12px; font-size:14px; pointer-events:none; }
+/* ───────────── Theme ───────────── */
+:root {
+  --bg:#090c0b; --card:#111614; --card2:#161d1a; --line:#1f2925; --text:#ece9e1; --muted:#8b948f; --faint:#5d6662;
+  --green:#50b591; --green-d:#1f5f4a; --gold:#e8b54a; --cream:#f2cc85;
+  --r:18px;
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:Plex, sans-serif; -webkit-font-smoothing:antialiased; overscroll-behavior:none; }
+body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.3px) 0 0/16px 16px; }
+button { font-family:inherit; color:inherit; cursor:pointer; }
+.num { font-feature-settings:"tnum"; }
 
+/* ───────────── Layout ───────────── */
+#app { position:relative; z-index:1; min-height:100%; padding:18px 20px 120px; max-width:560px; margin:0 auto; }
+.top { display:flex; align-items:center; justify-content:space-between; height:52px; margin-bottom:18px; }
+.round { width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--card); display:grid; place-items:center; padding:0; }
+.round svg { width:20px; height:20px; }
+.kicker { color:var(--muted); font-size:15px; margin:0 0 4px; }
+h1 { font-size:34px; line-height:1.25; margin:0; font-weight:700; letter-spacing:0; }
+.meta { color:var(--muted); font-size:15px; margin-top:6px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; margin-top:16px; }
+.card h3 { margin:0 0 12px; font-size:15px; font-weight:500; color:var(--muted); }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.bar { height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:12px; }
+.bar i { display:block; height:100%; background:linear-gradient(90deg, var(--gold), var(--green)); border-radius:6px; }
+.done-badge { color:var(--green); font-weight:600; }
+.steps { display:flex; gap:8px; align-items:center; color:var(--faint); font-size:14px; margin-top:12px; flex-wrap:wrap; }
+.steps b { color:var(--text); font-weight:500; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { border:1px solid var(--line); background:var(--card2); border-radius:20px; padding:7px 14px; font-size:15px; }
+.chip.today { border-color:var(--green); color:var(--green); }
+.chip.ok::before { content:"✓ "; color:var(--green); }
+.pill { position:fixed; left:20px; right:20px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:5; max-width:520px; margin:0 auto;
+  border:0; border-radius:40px; padding:18px; font-size:19px; font-weight:600; color:#0b0f0d;
+  background:linear-gradient(180deg, #f6dfae, var(--cream)); box-shadow:0 8px 30px rgba(0,0,0,.45); }
+.pill small { font-weight:400; opacity:.7; font-size:16px; margin-right:6px; }
+
+/* Drawer (side menu) */
+#scrim { position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .25s; z-index:20; }
+#drawer { position:fixed; top:0; bottom:0; right:0; width:min(78vw,300px); background:#0d1110; border-left:1px solid var(--line); z-index:21;
+  transform:translateX(105%); transition:transform .28s cubic-bezier(.2,.8,.2,1); padding:26px 14px; display:flex; flex-direction:column; }
+body.menu #scrim { opacity:1; pointer-events:auto; }
+body.menu #drawer { transform:none; }
+.brand { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:700; padding:0 10px 22px; }
+.brand img { width:34px; height:34px; border-radius:9px; }
+.nav { display:flex; align-items:center; gap:14px; width:100%; border:0; background:none; text-align:right; font-size:17px; padding:13px 12px; border-radius:12px; color:var(--text); }
+.nav svg { width:20px; height:20px; opacity:.85; flex:none; }
+.nav.on { background:var(--card2); }
+.nav.on svg { color:var(--green); opacity:1; }
+.ver { margin-top:auto; color:var(--faint); font-size:13px; padding:0 12px; }
+
+/* Settings */
+.set { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-top:1px solid var(--line); font-size:16px; }
+.set:first-of-type { border-top:0; }
+.set .hint { display:block; color:var(--faint); font-size:13px; margin-top:2px; }
+.seg { display:flex; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:3px; flex:none; }
+.seg button { border:0; background:none; padding:7px 11px; border-radius:9px; font-size:14px; color:var(--muted); }
+.seg button.on { background:var(--card2); color:var(--text); }
+.sw { width:50px; height:30px; border-radius:20px; border:0; background:var(--line); position:relative; flex:none; transition:background .2s; }
+.sw::after { content:""; position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; background:#cfd3d0; transition:transform .2s; }
+.sw.on { background:var(--green-d); }
+.sw.on::after { transform:translateX(-20px); background:var(--cream); }
+.btn { border:1px solid var(--line); background:var(--card2); border-radius:12px; padding:10px 16px; font-size:15px; }
+.btn.main { background:var(--cream); color:#0b0f0d; border-color:var(--cream); font-weight:600; }
+#updMsg { margin-top:10px; font-size:14px; min-height:20px; color:var(--muted); }
+#updMsg.ok { color:var(--green); }
+
+/* Progress */
+.big { font-size:52px; font-weight:700; line-height:1.1; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+.grid2 .card { margin-top:0; }
+.stat { font-size:26px; font-weight:600; margin-top:4px; }
+.cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; }
+.cal .wd { font-size:12px; color:var(--faint); padding-bottom:2px; }
+.cal .d { aspect-ratio:1; border-radius:9px; background:var(--card2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:12px; color:var(--faint); }
+.cal .d.today { outline:1px solid var(--muted); }
+.cal .d.fut { opacity:.25; }
+.dots { display:flex; gap:3px; height:6px; }
+.dots i { width:6px; height:6px; border-radius:50%; }
+.dots .h { background:var(--green); }
+.dots .b { background:var(--gold); }
+.legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin-top:12px; }
+.legend span::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:6px; background:var(--c); }
+
+/* Word for today */
+#word { position:fixed; inset:0; z-index:30; background:rgba(5,7,6,.72); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:24px; }
+#word.show { display:flex; animation:fade .3s ease-out; }
+.wcard { width:100%; max-width:440px; background:linear-gradient(160deg,#f6efdf,#ece0c6); color:#211c14; border-radius:28px; padding:26px 22px 22px; text-align:center; }
+.wcard .lbl { color:#8a744a; font-size:14px; font-weight:600; }
+.wcard .v { font-family:Amiri, serif; font-size:25px; line-height:2; margin:14px 0 6px; }
+.wcard .ref { color:#8a744a; font-size:14px; }
+.wcard .acts { display:flex; gap:10px; justify-content:center; margin-top:20px; }
+.wcard .acts button { border:0; border-radius:30px; padding:12px 22px; font-size:16px; font-weight:600; }
+.wcard .a2 { background:#ddd2bb; color:#211c14; }
+.wcard .a1 { background:#211c14; color:#f6efdf; }
+@keyframes fade { from { opacity:0; } }
+
+#toast { position:fixed; top:20px; left:50%; transform:translate(-50%,-140%); background:var(--card2); border:1px solid var(--line); border-radius:30px; padding:10px 18px; font-size:15px; z-index:40; transition:transform .3s; white-space:nowrap; }
+#toast.show { transform:translate(-50%,0); }
+
+/* ───────────── Reader ───────────── */
+#reader { position:fixed; inset:0; z-index:15; background:#fff; display:none; }
+#reader.night { background:#000; }
+#pager { display:flex; overflow-x:auto; overflow-y:hidden; height:100%; scroll-snap-type:x mandatory; scrollbar-width:none; }
+#pager::-webkit-scrollbar { display:none; }
+.pg { flex:0 0 100vw; width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always; display:flex; align-items:center; justify-content:center; padding:4px; }
+.pg img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+#reader.night .pg img { filter:invert(.96) hue-rotate(180deg) brightness(.92); }
+.pg.text { align-items:stretch; padding:0; background:#fffdf6; }
+#reader.night .pg.text { background:#0b0d0c; }
+.duaa { width:100%; height:100%; overflow-y:auto; font-family:Amiri, serif; font-size:25px; line-height:2.2; text-align:justify; padding:64px 20px 80px; color:#1b1b1b; }
+#reader.night .duaa { color:#e6e1d6; }
+.duaa h3 { font-weight:700; color:var(--green-d); text-align:center; font-size:23px; margin:0 0 14px; border-bottom:1px solid #d8cfae; padding-bottom:10px; }
+#reader.night .duaa h3 { color:var(--green); border-color:#2a332f; }
+.duaa .rep { display:block; text-align:center; font-weight:700; color:var(--green-d); margin-top:10px; }
+#reader.night .duaa .rep { color:var(--green); }
+.pg.end { flex-direction:column; gap:16px; text-align:center; background:var(--bg); color:var(--text); }
+.pg.end .big { color:var(--cream); font-family:Amiri, serif; font-size:40px; }
+#rbar { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; padding-top:calc(10px + env(safe-area-inset-top)); background:rgba(9,12,11,.92); color:var(--text); font-size:16px; transition:transform .22s; z-index:2; }
+#rbar.hide { transform:translateY(-110%); }
+#rbar button { border:0; background:none; font-size:16px; padding:6px 8px; display:flex; align-items:center; gap:4px; }
+#rbar svg { width:20px; height:20px; }
+#rtitle { flex:1; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#count { position:fixed; bottom:calc(10px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:rgba(0,0,0,.5); color:#fff; padding:4px 13px; border-radius:14px; font-size:14px; pointer-events:none; z-index:2; }
+
+/* ───────────── Opening animation ───────────── */
   /* Opening animation (about 4.5 s): closed book opens, green wisps rise in a spiral and form the shape, the star bursts out. */
   #splash { position:fixed; inset:0; z-index:10; background:radial-gradient(circle at 50% 45%, #035a47 0%, #014b3b 60%); display:flex; align-items:center; justify-content:center; transition:opacity .45s; }
   #splash.out { opacity:0; pointer-events:none; }
@@ -79,13 +172,6 @@
   @keyframes glow { 0% { opacity:0; transform:scale(.3); } 35% { opacity:1; } 100% { opacity:0; transform:scale(2.2); } }
   @keyframes rays { 0% { opacity:0; transform:scale(.3) rotate(0); } 35% { opacity:1; } 100% { opacity:0; transform:scale(1.6) rotate(25deg); } }
   @keyframes starPop { 0% { opacity:0; transform:scale(0) rotate(-90deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
-
-  @font-face { font-family:Amiri; font-weight:400; src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2"); }
-  @font-face { font-family:Amiri; font-weight:700; src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2"); }
-  .pg.text { align-items:stretch; padding:0; background:#fffdf6; }
-  .duaa { width:100%; height:100%; overflow-y:auto; font-family:Amiri,serif; font-size:25px; line-height:2.2; text-align:justify; padding:28px 20px 70px; color:#1b1b1b; }
-  .duaa h3 { font-family:Amiri,serif; font-weight:700; color:#1f5f4a; text-align:center; font-size:24px; margin:0 0 14px; border-bottom:1px solid #d8cfae; padding-bottom:10px; }
-  .duaa .rep { display:block; text-align:center; font-weight:700; color:#1f5f4a; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -116,27 +202,39 @@
     </g>
   </g>
 </svg></div>
-<div id="update"><span>تحديث جديد متاح</span><button class="btn" id="getUpdate">تحميل</button></div>
-<div id="home"></div>
-<div id="tabs"><button data-tab="fath">فتح الرسول</button><button data-tab="baqarah">سورة البقرة</button></div>
+<div id="app"></div>
+<div id="scrim"></div>
+<nav id="drawer" aria-label="القائمة"></nav>
+<div id="word"></div>
+<div id="toast"></div>
 <div id="reader">
   <div id="pager"></div>
-  <div id="bar" class="hide"><button id="back">→ رجوع</button><span id="title"></span><span id="pnum"></span></div>
-  <div id="count"></div>
+  <div id="rbar" class="hide">
+    <button id="rback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>رجوع</button>
+    <span id="rtitle"></span>
+    <button id="rnight" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  </div>
+  <div id="count" class="num"></div>
 </div>
 <script>
-// Book page ranges of فتح الرسول, keyed by JS weekday (0 = Sunday ... 6 = Saturday).
+'use strict';
+var WEB_VERSION = 10;   // raised with every live update of this page
+
+/* ───────────── Content ───────────── */
+// Book pages of فتح الرسول per weekday (JS: 0 = Sunday … 6 = Saturday), from the book's contents.
 // A hizb that starts mid-page shares that page with the day before.
 var HIZB = {
-  6: {name:'السبت',    from:7,   to:33},
-  0: {name:'الأحد',    from:33,  to:57},
-  1: {name:'الاثنين',  from:57,  to:78},
-  2: {name:'الثلاثاء', from:79,  to:105},
-  3: {name:'الأربعاء', from:105, to:128},
-  4: {name:'الخميس',   from:128, to:151},
-  5: {name:'الجمعة',   from:151, to:178}
+  6: {name:'السبت',    bab:'الباب الأول',  from:7,   to:33},
+  0: {name:'الأحد',    bab:'الباب الثاني', from:33,  to:57},
+  1: {name:'الاثنين',  bab:'الباب الثالث', from:57,  to:78},
+  2: {name:'الثلاثاء', bab:'الباب الرابع', from:79,  to:105},
+  3: {name:'الأربعاء', bab:'الباب الخامس', from:105, to:128},
+  4: {name:'الخميس',   bab:'الباب السادس', from:128, to:151},
+  5: {name:'الجمعة',   bab:'الباب السابع', from:151, to:178}
 };
-// The two du'as of فتح الرسول (book page ط), typed from the book with full tashkeel.
+var WEEK = [6,0,1,2,3,4,5];            // the book starts the week on Saturday
+var WD_SHORT = ['ح','ن','ث','ر','خ','ج','س'];
+// The two du'as of فتح الرسول (book page ط), checked line by line against the book.
 var DUAA = {
   open: '<h3>دَعْوَةُ افْتِتَاحِ فَتْحِ الرَّسُولِ لِبَعْضِهِمْ</h3>'+
     'اللَّهُمَّ بِجَاهِ نَبِيِّكَ سَيِّدِنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَمَكَانَتِهِ لَدَيْكَ، وَمَحَبَّتِكَ لَهُ، وَمَحَبَّتِهِ لَكَ، '+
@@ -155,189 +253,317 @@ var DUAA = {
     'اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ مِنَ الزَّلَّاتِ، وَمَا أَعْلَمُ مِنَ السَّيِّئَاتِ، وَاحْفَظْنِي بِتَرْكِ الْمَعَاصِي مُدَّةَ الْحَيَاةِ، '+
     'وَاكْفِنِي شَرَّ نَفْسِي وَأَعْدَائِي فِي جَمِيعِ اللَّحَظَاتِ.'
 };
-var WEEK = [6,0,1,2,3,4,5]; // Saturday first, as in the book
-var RESUME_HOURS = 20;      // a stopped place is kept this long
+// Word for today: verses copied exactly from the Uthmani text (King Fahd Complex, via QuranEnc).
+var VERSES = [{"t": "إِنَّ ٱللَّهَ وَمَلَـٰٓئِكَتَهُۥ يُصَلُّونَ عَلَى ٱلنَّبِيِّۚ يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ صَلُّواْ عَلَيۡهِ وَسَلِّمُواْ تَسۡلِيمًا ﴿٥٦﴾", "r": "الأحزاب ٥٦"}, {"t": "ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ ﴿٢٨﴾", "r": "الرعد ٢٨"}, {"t": "فَٱذۡكُرُونِيٓ أَذۡكُرۡكُمۡ وَٱشۡكُرُواْ لِي وَلَا تَكۡفُرُونِ ﴿١٥٢﴾", "r": "البقرة ١٥٢"}, {"t": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱذۡكُرُواْ ٱللَّهَ ذِكۡرٗا كَثِيرٗا ﴿٤١﴾ وَسَبِّحُوهُ بُكۡرَةٗ وَأَصِيلًا ﴿٤٢﴾", "r": "الأحزاب ٤١، ٤٢"}, {"t": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌۖ أُجِيبُ دَعۡوَةَ ٱلدَّاعِ إِذَا دَعَانِۖ فَلۡيَسۡتَجِيبُواْ لِي وَلۡيُؤۡمِنُواْ بِي لَعَلَّهُمۡ يَرۡشُدُونَ ﴿١٨٦﴾", "r": "البقرة ١٨٦"}, {"t": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ﴿٥﴾ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا ﴿٦﴾", "r": "الشرح ٥، ٦"}, {"t": "وَيَرۡزُقۡهُ مِنۡ حَيۡثُ لَا يَحۡتَسِبُۚ وَمَن يَتَوَكَّلۡ عَلَى ٱللَّهِ فَهُوَ حَسۡبُهُۥٓۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمۡرِهِۦۚ قَدۡ جَعَلَ ٱللَّهُ لِكُلِّ شَيۡءٖ قَدۡرٗا ﴿٣﴾", "r": "الطلاق ٣"}, {"t": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ ﴿١٥٣﴾", "r": "البقرة ١٥٣"}, {"t": "وَمَآ أَرۡسَلۡنَٰكَ إِلَّا رَحۡمَةٗ لِّلۡعَٰلَمِينَ ﴿١٠٧﴾", "r": "الأنبياء ١٠٧"}, {"t": "وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٖ ﴿٤﴾", "r": "القلم ٤"}, {"t": "قُلۡ إِن كُنتُمۡ تُحِبُّونَ ٱللَّهَ فَٱتَّبِعُونِي يُحۡبِبۡكُمُ ٱللَّهُ وَيَغۡفِرۡ لَكُمۡ ذُنُوبَكُمۡۚ وَٱللَّهُ غَفُورٞ رَّحِيمٞ ﴿٣١﴾", "r": "آل عمران ٣١"}, {"t": "لَقَدۡ جَآءَكُمۡ رَسُولٞ مِّنۡ أَنفُسِكُمۡ عَزِيزٌ عَلَيۡهِ مَا عَنِتُّمۡ حَرِيصٌ عَلَيۡكُم بِٱلۡمُؤۡمِنِينَ رَءُوفٞ رَّحِيمٞ ﴿١٢٨﴾", "r": "التوبة ١٢٨"}, {"t": "وَٱذۡكُر رَّبَّكَ فِي نَفۡسِكَ تَضَرُّعٗا وَخِيفَةٗ وَدُونَ ٱلۡجَهۡرِ مِنَ ٱلۡقَوۡلِ بِٱلۡغُدُوِّ وَٱلۡأٓصَالِ وَلَا تَكُن مِّنَ ٱلۡغَٰفِلِينَ ﴿٢٠٥﴾", "r": "الأعراف ٢٠٥"}, {"t": "قُلۡ يَٰعِبَادِيَ ٱلَّذِينَ أَسۡرَفُواْ عَلَىٰٓ أَنفُسِهِمۡ لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًاۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ ﴿٥٣﴾", "r": "الزمر ٥٣"}, {"t": "وَقَالَ رَبُّكُمُ ٱدۡعُونِيٓ أَسۡتَجِبۡ لَكُمۡۚ إِنَّ ٱلَّذِينَ يَسۡتَكۡبِرُونَ عَنۡ عِبَادَتِي سَيَدۡخُلُونَ جَهَنَّمَ دَاخِرِينَ ﴿٦٠﴾", "r": "غافر ٦٠"}, {"t": "لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرٗا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ ﴿٢٨٦﴾", "r": "البقرة ٢٨٦"}, {"t": "ٱلَّذِينَ يَذۡكُرُونَ ٱللَّهَ قِيَٰمٗا وَقُعُودٗا وَعَلَىٰ جُنُوبِهِمۡ وَيَتَفَكَّرُونَ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ رَبَّنَا مَا خَلَقۡتَ هَٰذَا بَٰطِلٗا سُبۡحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ ﴿١٩١﴾", "r": "آل عمران ١٩١"}, {"t": "فَٱصۡبِرۡ عَلَىٰ مَا يَقُولُونَ وَسَبِّحۡ بِحَمۡدِ رَبِّكَ قَبۡلَ طُلُوعِ ٱلشَّمۡسِ وَقَبۡلَ غُرُوبِهَاۖ وَمِنۡ ءَانَآيِٕ ٱلَّيۡلِ فَسَبِّحۡ وَأَطۡرَافَ ٱلنَّهَارِ لَعَلَّكَ تَرۡضَىٰ ﴿١٣٠﴾", "r": "طه ١٣٠"}, {"t": "فَٱصۡبِرۡ عَلَىٰ مَا يَقُولُونَ وَسَبِّحۡ بِحَمۡدِ رَبِّكَ قَبۡلَ طُلُوعِ ٱلشَّمۡسِ وَقَبۡلَ ٱلۡغُرُوبِ ﴿٣٩﴾", "r": "ق ٣٩"}, {"t": "وَلَا تَهِنُواْ وَلَا تَحۡزَنُواْ وَأَنتُمُ ٱلۡأَعۡلَوۡنَ إِن كُنتُم مُّؤۡمِنِينَ ﴿١٣٩﴾", "r": "آل عمران ١٣٩"}];
 
+/* ───────────── Storage (phone storage through the app, browser storage when testing) ───────────── */
 var store = {
-  get: function(k){ try { var v = window.Android ? Android.get(k) : localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
-  set: function(k,v){ var s = JSON.stringify(v); try { window.Android ? Android.set(k,s) : localStorage.setItem(k,s); } catch(e){} }
+  get: function(k, d){ try { var v = window.Android ? Android.get(k) : localStorage.getItem(k); return v ? JSON.parse(v) : (d === undefined ? null : d); } catch(e){ return d === undefined ? null : d; } },
+  set: function(k, v){ var s = JSON.stringify(v); try { window.Android ? Android.set(k, s) : localStorage.setItem(k, s); } catch(e){} }
 };
-function keepOn(on){ try { window.Android && Android.keepOn(on); } catch(e){} }
-function ar(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
-function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
-function pad3(n){ return ('00'+n).slice(-3); }
+var DEFAULTS = {night:'auto', dayStart:'midnight', word:true, intro:true};
+function setting(k){ var s = store.get('settings', {}); return k in s ? s[k] : DEFAULTS[k]; }
+function setSetting(k, v){ var s = store.get('settings', {}); s[k] = v; store.set('settings', s); }
+// Calls into the Android app; does nothing when the page is opened in a normal browser.
+function native(fn, arg){ try { if (!window.Android || !Android[fn]) return undefined; return arguments.length > 1 ? Android[fn](arg) : Android[fn](); } catch(e){ return undefined; } }
 
+/* ───────────── Helpers ───────────── */
+function $(id){ return document.getElementById(id); }
+function ar(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫'); }
+function pad3(n){ return ('00'+n).slice(-3); }
+// "Today" — at Maghrib setting the new day begins at 7 pm, as the Islamic day does.
+function now(){ var d = new Date(); if (setting('dayStart') === 'maghrib' && d.getHours() >= 19) d = new Date(d.getTime() + 6*3600e3); return d; }
+function keyOf(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function todayKey(){ return keyOf(now()); }
+function daysAgo(n){ var d = now(); d.setDate(d.getDate()-n); return d; }
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function isNight(){ var m = setting('night'); if (m === 'on') return true; if (m === 'off') return false; var h = new Date().getHours(); return h >= 19 || h < 6; }
+var ICON = {
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg>',
+  quran:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM5 18a2 2 0 0 1 2-2h11"/><path d="M11.5 7.5l.8 1.6 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.3z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+};
+
+/* ───────────── Sections and reading progress ───────────── */
 function section(id){
   if (id === 'baqarah') {
-    var pages=[]; for (var p=2;p<=49;p++) pages.push({src:'baqarah/'+pad3(p)+'.webp', num:p});
+    var pages = []; for (var p = 2; p <= 49; p++) pages.push({src:'baqarah/'+pad3(p)+'.webp', label:'ص '+ar(p)});
     return {id:id, title:'سورة البقرة', pages:pages};
   }
-  // Each day: opening du'a, then the day's hizb, then the closing du'a.
-  var d = +id.split('-')[1], h = HIZB[d], pages=[{text:'open', label:'دعاء الافتتاح'}];
-  for (var p=h.from;p<=h.to;p++) pages.push({src:'fath/'+pad3(p)+'.webp', num:p});
-  pages.push({text:'close', label:'دعاء الختام'});
-  return {id:id, title:'حزب يوم '+h.name, pages:pages};
+  var d = +id.split('-')[1], h = HIZB[d], list = [{text:'open', label:'دعاء الافتتاح'}];
+  for (var q = h.from; q <= h.to; q++) list.push({src:'fath/'+pad3(q)+'.webp', label:'ص '+ar(q)});
+  list.push({text:'close', label:'دعاء الختام'});
+  return {id:id, title:'حزب يوم '+h.name, pages:list};
 }
 function isDone(id){ return store.get('done:'+id) === todayKey(); }
-function resumeIndex(id){
-  var s = store.get('pos:'+id);
-  if (!s || (Date.now()-s.t) > RESUME_HOURS*3600e3) return 0;
-  return s.i;
+// A stopped place is kept for 20 hours, so reading across midnight still resumes.
+function resumeAt(id){ var s = store.get('pos:'+id); return (!s || isDone(id) || Date.now()-s.t > 20*3600e3) ? 0 : s.i; }
+function markDone(id){
+  var k = todayKey();
+  store.set('done:'+id, k); store.set('pos:'+id, null);
+  var log = store.get('log', {}); log[k] = log[k] || {};
+  if (id === 'baqarah') log[k].b = 1; else if (+id.split('-')[1] === now().getDay()) log[k].h = 1; else log[k].x = (log[k].x||0) + 1;
+  store.set('log', log);
+  var t = store.get('totals', {h:0, b:0}); if (id === 'baqarah') t.b++; else t.h++; store.set('totals', t);
 }
 
-function renderHome(){
-  keepOn(false);
-  var t = new Date().getDay(), h = HIZB[t];
-  var hid = 'hizb-'+t, hs = section(hid), hi = resumeIndex(hid);
-  var bi = resumeIndex('baqarah');
-  function status(id, idx, total){
-    if (isDone(id)) return '<span class="done">✓ تم اليوم</span>';
-    return idx>0 ? '<span class="sub">توقفت عند صفحة '+ar(idx+1)+' من '+ar(total)+'</span>' : '<span class="sub">'+ar(total)+' صفحة</span>';
-  }
-  var days = WEEK.map(function(d){
-    return '<button class="day'+(d===t?' today':'')+(isDone('hizb-'+d)?' ok':'')+'" data-go="hizb-'+d+'">'+HIZB[d].name+'</button>';
+/* ───────────── Views ───────────── */
+var VIEWS = {fath:{title:'فتح الرسول', icon:'book'}, baqarah:{title:'سورة البقرة', icon:'quran'}, progress:{title:'التقدم', icon:'chart'}, settings:{title:'الإعدادات', icon:'gear'}};
+var view = 'fath';
+
+function header(){ return '<div class="top"><button class="round" data-act="menu" aria-label="القائمة">'+ICON.menu+'</button></div>'; }
+function pill(id, total){
+  var i = resumeAt(id);
+  if (isDone(id)) return '<button class="pill" data-read="'+id+'">اقرأ مرة أخرى</button>';
+  if (i > 0) return '<button class="pill" data-read="'+id+'">أكمل <small>من صفحة '+ar(i+1)+' من '+ar(total)+'</small></button>';
+  return '<button class="pill" data-read="'+id+'">اقرأ</button>';
+}
+function progressCard(id, total){
+  var i = resumeAt(id), done = isDone(id), pct = done ? 100 : Math.round(i/total*100);
+  var line = done ? '<span class="done-badge">✓ تمّ اليوم — تقبّل الله</span>'
+           : i > 0 ? '<span>توقفت عند صفحة '+ar(i+1)+'</span><span class="num" style="color:var(--muted)">'+ar(pct)+'٪</span>'
+           : '<span style="color:var(--muted)">لم تبدأ بعد اليوم</span>';
+  return '<div class="card"><div class="row">'+line+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+}
+
+function renderFath(){
+  var t = now().getDay(), h = HIZB[t], id = 'hizb-'+t, s = section(id);
+  var chips = WEEK.map(function(d){
+    return '<button class="chip'+(d===t?' today':'')+(isDone('hizb-'+d)?' ok':'')+'" data-read="hizb-'+d+'">'+HIZB[d].name+'</button>';
   }).join('');
-  var tab = store.get('tab') || 'fath';
-  var fathCard =
-    '<div class="card"><h2>حزب يوم '+h.name+'</h2><div class="sub">فتح الرسول — ص '+ar(h.from)+' إلى '+ar(h.to)+'</div>'+
-      '<div class="status">'+status(hid,hi,hs.pages.length)+'<button class="btn" data-go="'+hid+'">'+(hi>0&&!isDone(hid)?'أكمل':'اقرأ')+'</button></div>'+
-      '<div class="label">أحزاب الأيام الأخرى:</div><div class="days">'+days+'</div></div>';
-  var baqCard =
-    '<div class="card"><h2>سورة البقرة</h2><div class="sub">المصحف المدني — ص ٢ إلى ٤٩</div>'+
-      '<div class="status">'+status('baqarah',bi,48)+'<button class="btn" data-go="baqarah">'+(bi>0&&!isDone('baqarah')?'أكمل':'اقرأ')+'</button></div></div>';
-  document.getElementById('home').innerHTML =
-    '<div class="top"><div><h1>أذكاري</h1><div class="date">اليوم: '+h.name+'</div></div><button class="menu" data-go="settings" aria-label="الإعدادات">☰</button></div>' + (tab === 'baqarah' ? baqCard : fathCard);
-  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
-  document.getElementById('tabs').style.display='flex';
-  document.getElementById('home').style.display='block';
-  document.getElementById('reader').style.display='none';
-  document.getElementById('update').style.visibility='visible';
-  showUpdate(store.get('update'));
+  return header() +
+    '<p class="kicker">فتح الرسول · '+h.bab+'</p><h1>حزب يوم '+h.name+'</h1>'+
+    '<div class="meta">ص '+ar(h.from)+'–'+ar(h.to)+' · '+ar(s.pages.length)+' صفحة</div>'+
+    progressCard(id, s.pages.length)+
+    '<div class="card"><h3>ترتيب الورد</h3><div class="steps"><b>دعاء الافتتاح</b>←<b>حزب اليوم</b>←<b>دعاء الختام</b></div></div>'+
+    '<div class="card"><h3>أحزاب الأيام</h3><div class="chips">'+chips+'</div></div>'+
+    pill(id, s.pages.length);
 }
+function renderBaqarah(){
+  return header() +
+    '<p class="kicker">القرآن الكريم</p><h1>سورة البقرة</h1>'+
+    '<div class="meta">المصحف المدني · ص ٢–٤٩ · ٤٨ صفحة</div>'+
+    progressCard('baqarah', 48)+
+    pill('baqarah', 48);
+}
+function streak(field){
+  var log = store.get('log', {}), cur = 0, best = 0, run = 0;
+  var start = (log[keyOf(daysAgo(0))]||{})[field] ? 0 : 1;           // today not yet done doesn't break the streak
+  for (var n = start; n < 400; n++) { if ((log[keyOf(daysAgo(n))]||{})[field]) cur++; else break; }
+  for (var m = 400; m >= 0; m--) { if ((log[keyOf(daysAgo(m))]||{})[field]) { run++; best = Math.max(best, run); } else run = 0; }
+  return {cur:cur, best:best};
+}
+function weekCount(field){ var log = store.get('log', {}), c = 0; for (var n = 0; n < 7; n++) if ((log[keyOf(daysAgo(n))]||{})[field]) c++; return c; }
+function renderProgress(){
+  var log = store.get('log', {}), sh = streak('h'), sb = streak('b'), tot = store.get('totals', {h:0, b:0});
+  // 4 weeks, rows Saturday → Friday, ending with this week
+  var end = now(), back = (end.getDay()+1) % 7, first = 21 + back, cells = '';
+  ['س','ح','ن','ث','ر','خ','ج'].forEach(function(w){ cells += '<div class="wd">'+w+'</div>'; });
+  for (var n = first; n > first-28; n--) {
+    var d = daysAgo(n), e = log[keyOf(d)] || {};
+    cells += '<div class="d'+(n===0?' today':'')+(n<0?' fut':'')+'"><span class="num">'+ar(d.getDate())+'</span><div class="dots">'+(e.h?'<i class="h"></i>':'')+(e.b?'<i class="b"></i>':'')+'</div></div>';
+  }
+  return header() +
+    '<p class="kicker">التقدم</p>'+
+    '<div class="big num">'+ar(sh.cur)+' <span style="font-size:24px;font-weight:500">'+(sh.cur===1?'يوم':'أيام')+'</span></div>'+
+    '<div class="meta">أيام متتالية أتممت فيها حزب اليوم · الأفضل '+ar(sh.best)+'</div>'+
+    '<div class="grid2">'+
+      '<div class="card"><h3>الحزب هذا الأسبوع</h3><div class="stat num">'+ar(weekCount('h'))+' / ٧</div></div>'+
+      '<div class="card"><h3>البقرة هذا الأسبوع</h3><div class="stat num">'+ar(weekCount('b'))+' / ٧</div></div>'+
+      '<div class="card"><h3>سلسلة البقرة</h3><div class="stat num">'+ar(sb.cur)+' <small style="font-size:15px;color:var(--muted)">الأفضل '+ar(sb.best)+'</small></div></div>'+
+      '<div class="card"><h3>المجموع</h3><div class="row" style="font-size:15px"><span>الأحزاب</span><b class="num">'+ar(tot.h)+'</b></div><div class="row" style="font-size:15px;margin-top:6px"><span>ختمات البقرة</span><b class="num">'+ar(tot.b)+'</b></div></div>'+
+    '</div>'+
+    '<div class="card"><h3>آخر أربعة أسابيع</h3><div class="cal">'+cells+'</div>'+
+    '<div class="legend"><span style="--c:var(--green)">حزب اليوم</span><span style="--c:var(--gold)">سورة البقرة</span></div></div>';
+}
+function seg(key, opts){
+  var v = setting(key);
+  return '<div class="seg">'+opts.map(function(o){ return '<button class="'+(v===o[0]?'on':'')+'" data-set="'+key+'" data-val="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>';
+}
+function sw(key){ return '<button class="sw'+(setting(key)?' on':'')+'" data-toggle="'+key+'" aria-label="تبديل"></button>'; }
+function renderSettings(){
+  return header() + '<h1>الإعدادات</h1>'+
+    '<div class="card"><h3>القراءة</h3>'+
+      '<div class="set"><span>الصفحات الداكنة<span class="hint">التلقائي: من ٧ مساءً إلى ٦ صباحًا</span></span>'+seg('night', [['auto','تلقائي'],['on','دائمًا'],['off','لا']])+'</div>'+
+      '<div class="set"><span>بداية اليوم<span class="hint">يتغيّر حزب اليوم عندها</span></span>'+seg('dayStart', [['midnight','منتصف الليل'],['maghrib','المغرب ٧م']])+'</div>'+
+    '</div>'+
+    '<div class="card"><h3>التطبيق</h3>'+
+      '<div class="set"><span>كلمة اليوم<span class="hint">آية عند أول فتح في اليوم</span></span>'+sw('word')+'</div>'+
+      '<div class="set"><span>حركة البداية<span class="hint">الكتاب يُفتح عند تشغيل التطبيق</span></span>'+sw('intro')+'</div>'+
+    '</div>'+
+    '<div class="card"><h3>التحديثات</h3>'+
+      '<div class="row"><span>الإصدار الحالي</span><b class="num">'+ar(native('versionName') || '—')+' · تحديث '+ar(WEB_VERSION)+'</b></div>'+
+      '<div class="row" style="margin-top:12px"><span></span><button class="btn main" data-act="check">تحقق من التحديثات</button></div>'+
+      '<div id="updMsg"></div>'+
+    '</div>';
+}
+function renderDrawer(){
+  $('drawer').innerHTML = '<div class="brand"><img src="icon.png" alt="">أذكاري</div>' +
+    Object.keys(VIEWS).map(function(k){
+      return '<button class="nav'+(k===view?' on':'')+'" data-view="'+k+'">'+ICON[VIEWS[k].icon]+VIEWS[k].title+'</button>';
+    }).join('') +
+    '<div class="ver num">الإصدار '+ar(native('versionName') || '—')+'</div>';
+}
+function render(){
+  var html = view === 'baqarah' ? renderBaqarah() : view === 'progress' ? renderProgress() : view === 'settings' ? renderSettings() : renderFath();
+  $('app').innerHTML = html;
+  renderDrawer();
+  window.scrollTo(0, 0);
+}
+function openMenu(on){ document.body.classList.toggle('menu', on); }
+function go(v){ view = v; store.set('view', v); openMenu(false); render(); }
 
-var cur = null, io = null, loader = null, saveTimer = null;
+/* ───────────── Reader ───────────── */
+var cur = null, seen = null, loader = null, saveTimer = null;
+function applyNight(){ $('reader').classList.toggle('night', isNight()); }
 function openReader(id){
-  var s = section(id), start = resumeIndex(id);
-  if (isDone(id)) start = 0;
+  var s = section(id), start = resumeAt(id);
   cur = {s:s, i:start};
-  var pager = document.getElementById('pager');
-  pager.innerHTML = s.pages.map(function(p,i){
+  var pager = $('pager');
+  pager.innerHTML = s.pages.map(function(p, i){
     if (p.text) return '<div class="pg text" data-i="'+i+'"><div class="duaa">'+DUAA[p.text]+'</div></div>';
-    return '<div class="pg" data-i="'+i+'"><img data-src="'+p.src+'" alt=""></div>';
-  }).join('') + '<div class="pg end" data-i="'+s.pages.length+'"><div class="big">تقبّل الله</div><div>أتممت '+s.title+'</div><button class="btn" id="finish">✓ رجوع</button></div>';
-  document.getElementById('title').textContent = s.title;
-  document.getElementById('home').style.display='none';
-  document.getElementById('update').style.visibility='hidden';
-  document.getElementById('tabs').style.display='none';
-  document.getElementById('reader').style.display='block';
-  keepOn(true);
-
-  if (io) io.disconnect(); if (loader) loader.disconnect();
-  // load images only when within two screens of view
+    return '<div class="pg" data-i="'+i+'"><img decoding="async" alt="" data-src="'+p.src+'"></div>';
+  }).join('') + '<div class="pg end" data-i="'+s.pages.length+'"><div class="big">تقبّل الله</div><div style="color:var(--muted)">أتممت '+s.title+'</div><button class="btn main" data-act="finish">✓ رجوع</button></div>';
+  $('rtitle').textContent = s.title;
+  $('rbar').classList.add('hide');
+  applyNight();
+  $('reader').style.display = 'block';
+  native('keepOn', true);
+  if (seen) seen.disconnect(); if (loader) loader.disconnect();
+  // Load pictures only near the screen and drop far ones, to save memory and battery.
   loader = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if (e.isIntersecting){ var img=e.target.querySelector('img'); if (img && !img.src) img.src = img.dataset.src; } });
+    es.forEach(function(e){
+      var img = e.target.querySelector('img'); if (!img) return;
+      if (e.isIntersecting) { if (!img.getAttribute('src')) img.src = img.dataset.src; }
+      else if (Math.abs(+e.target.dataset.i - cur.i) > 4) img.removeAttribute('src');
+    });
   }, {root:pager, rootMargin:'0px 200% 0px 200%'});
-  io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if (e.isIntersecting) onPage(+e.target.dataset.i); });
-  }, {root:pager, threshold:0.6});
-  Array.prototype.forEach.call(pager.children, function(c){ loader.observe(c); io.observe(c); });
+  seen = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) onPage(+e.target.dataset.i); }); }, {root:pager, threshold:0.6});
+  Array.prototype.forEach.call(pager.children, function(c){ loader.observe(c); seen.observe(c); });
   requestAnimationFrame(function(){ pager.children[start].scrollIntoView({inline:'start', block:'nearest'}); onPage(start); });
 }
 function onPage(i){
   if (!cur) return;
   cur.i = i;
-  var n = cur.s.pages.length;
-  var c = document.getElementById('count');
-  if (i >= n) {
-    c.style.display='none';
-    store.set('done:'+cur.s.id, todayKey());
-    store.set('pos:'+cur.s.id, null);
-    return;
-  }
-  c.style.display='block';
-  c.textContent = ar(i+1)+' / '+ar(n);
-  var pg = cur.s.pages[i]; document.getElementById('pnum').textContent = pg.label || ('ص '+ar(pg.num));
+  var n = cur.s.pages.length, c = $('count');
+  if (i >= n) { c.style.display = 'none'; if (!isDone(cur.s.id)) markDone(cur.s.id); return; }
+  c.style.display = 'block';
+  c.textContent = ar(i+1)+' / '+ar(n) + ' · ' + cur.s.pages[i].label;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(function(){ store.set('pos:'+cur.s.id, {i:i, t:Date.now()}); }, 400);
+  var id = cur.s.id;
+  saveTimer = setTimeout(function(){ store.set('pos:'+id, {i:i, t:Date.now()}); }, 400);
+}
+function closeReader(){
+  if (seen) seen.disconnect(); if (loader) loader.disconnect();
+  cur = null; $('reader').style.display = 'none'; $('pager').innerHTML = '';
+  native('keepOn', false);
+  render();
 }
 
-// Update check: once every 6 hours, looks at the latest GitHub release (tag v<versionCode>).
-var RELEASES = 'https://api.github.com/repos/AbuelgasimMohamedSaeed/daily-remembrance/releases/latest';
-function appVersion(){ try { return window.Android ? Android.version() : 0; } catch(e){ return 0; } }
-function showUpdate(u){
-  var mine = appVersion();
-  if (u && mine && u.code > mine) { var b=document.getElementById('update'); b.style.display='flex'; b.dataset.url=u.url; }
+/* ───────────── Word for today ───────────── */
+function showWord(force){
+  var k = todayKey(), idx = store.get('wordIdx', 0);
+  if (!force && (!setting('word') || store.get('wordDay') === k)) return;
+  if (store.get('wordDay') !== k) { idx = (idx + 1) % VERSES.length; store.set('wordIdx', idx); store.set('wordDay', k); }
+  var v = VERSES[idx];
+  $('word').innerHTML = '<div class="wcard"><div class="lbl">كلمة اليوم</div><div class="v">'+v.t+'</div><div class="ref">القرآن الكريم · '+v.r+'</div>'+
+    '<div class="acts"><button class="a2" data-act="another">أخرى</button><button class="a1" data-act="thanks">جزاك الله خيرًا</button></div></div>';
+  $('word').classList.add('show');
 }
-function appVersionName(){ try { return window.Android && Android.versionName ? Android.versionName() : '—'; } catch(e){ return '—'; } }
-// Asks GitHub for the latest release. done(info) gets {code, name, url} or null if offline.
-function fetchLatest(done){
+
+/* ───────────── Updates ───────────── */
+var RELEASES = 'https://api.github.com/repos/AbuelgasimMohamedSaeed/daily-remembrance/releases/latest';
+// New app versions (APK) — shown as a bar; small page updates arrive by themselves (see onWebUpdate).
+function checkApk(done){
   fetch(RELEASES).then(function(r){ return r.ok ? r.json() : null; }).then(function(rel){
     if (!rel || !rel.tag_name) return done(null);
     var apk = (rel.assets||[]).filter(function(a){ return /\.apk$/.test(a.name); })[0];
-    if (!apk) return done(null);
-    var info = {t:Date.now(), code:parseInt(rel.tag_name.replace(/\D/g,''),10)||0, name:String(rel.name||'').split(' ').pop(), url:apk.browser_download_url};
-    store.set('update', info); done(info);
+    done(apk ? {code:parseInt(rel.tag_name.replace(/\D/g,''),10)||0, name:String(rel.name||'').split(' ').pop(), url:apk.browser_download_url} : null);
   }).catch(function(){ done(null); });
 }
-// Runs every time the app opens; shows the bar when a newer version exists.
-function checkUpdate(){
-  showUpdate(store.get('update'));
-  fetchLatest(function(info){ if (info) showUpdate(info); });
+function offerApk(info){
+  if (!info || !(info.code > (native('version') || 0))) return false;
+  toastAction('إصدار جديد '+ar(info.name)+' متاح', 'تحميل', function(){ native('openUrl', info.url); });
+  return true;
 }
-
-function renderSettings(){
-  keepOn(false);
-  document.getElementById('home').innerHTML =
-    '<div class="settings-head"><h1>الإعدادات</h1><button class="link" id="setBack">→ رجوع</button></div>'+
-    '<div class="card"><h2>التحديثات</h2>'+
-      '<div class="row"><span>الإصدار الحالي</span><b>'+ar(appVersionName())+'</b></div>'+
-      '<div class="status"><span></span><button class="btn" id="checkNow">تحقق من التحديثات</button></div>'+
-      '<div id="updMsg"></div></div>';
-  document.getElementById('home').style.display='block';
-  document.getElementById('reader').style.display='none';
-  document.getElementById('tabs').style.display='none';
-  document.getElementById('update').style.display='none';
+function toastAction(msg, label, fn){
+  var t = $('toast'); t.innerHTML = msg+' <button class="btn main" style="padding:5px 12px;margin-right:8px">'+label+'</button>';
+  t.querySelector('button').onclick = fn; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove('show'); }, 9000);
 }
 function manualCheck(){
-  var m = document.getElementById('updMsg'); m.className=''; m.textContent='جارٍ التحقق…';
-  fetchLatest(function(info){
-    if (!info) { m.className='err'; m.textContent='تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.'; return; }
-    if (info.code > appVersion()) {
-      m.className=''; m.innerHTML='يوجد إصدار جديد '+ar(info.name)+' <button class="btn" id="getUpdate2" style="margin-right:10px">تحميل</button>';
-      document.getElementById('update').dataset.url = info.url;
-    } else { m.className='ok'; m.textContent='✓ لديك أحدث إصدار'; }
+  var m = $('updMsg'); m.className = ''; m.textContent = 'جارٍ التحقق…';
+  checkApk(function(info){
+    if (info === null) { m.textContent = 'تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.'; return; }
+    if (offerApk(info)) { m.textContent = 'يوجد إصدار جديد '+ar(info.name)+' — اضغط تحميل في الأعلى.'; return; }
+    m.className = 'ok'; m.textContent = '✓ لديك أحدث إصدار';
+    native('checkWeb');
   });
 }
+// Called by the app when a newer version of this page was downloaded from GitHub.
+window.onWebUpdate = function(){
+  if (cur) { window.pendingWeb = true; return; }   // never interrupt reading; apply after
+  native('reload');
+};
 
-function route(){
-  var h = location.hash.slice(1);
-  if (h === 'baqarah' || /^hizb-[0-6]$/.test(h)) openReader(h);
-  else if (h === 'settings') { cur = null; renderSettings(); }
-  else { cur = null; renderHome(); }
-}
+/* ───────────── Events ───────────── */
 document.addEventListener('click', function(e){
-  var go = e.target.closest('[data-go]');
-  if (go) { location.hash = go.dataset.go; return; }
-  var tb = e.target.closest('[data-tab]');
-  if (tb) { store.set('tab', tb.dataset.tab); renderHome(); return; }
-  if (e.target.id === 'back' || e.target.id === 'finish') { history.back(); return; }
-  if (e.target.id === 'setBack') { history.back(); return; }
-  if (e.target.id === 'checkNow') { manualCheck(); return; }
-  if (e.target.id === 'getUpdate2') { try { Android.openUrl(document.getElementById('update').dataset.url); } catch(err) {} return; }
-  if (e.target.id === 'getUpdate') { var url=document.getElementById('update').dataset.url; try { Android.openUrl(url); } catch(err) {} return; }
-  if (e.target.closest('.pg')) document.getElementById('bar').classList.toggle('hide');
+  var t = e.target.closest('button, .pg, #scrim'); if (!t) return;
+  if (t.id === 'scrim') return openMenu(false);
+  if (t.dataset.act === 'menu') return openMenu(true);
+  if (t.dataset.view) return go(t.dataset.view);
+  if (t.dataset.read) { location.hash = 'read/'+t.dataset.read; return; }
+  if (t.dataset.set) { setSetting(t.dataset.set, t.dataset.val); return render(); }
+  if (t.dataset.toggle) { setSetting(t.dataset.toggle, !setting(t.dataset.toggle)); return render(); }
+  if (t.dataset.act === 'check') return manualCheck();
+  if (t.dataset.act === 'thanks') return $('word').classList.remove('show');
+  if (t.dataset.act === 'another') { store.set('wordIdx', (store.get('wordIdx',0)+1) % VERSES.length); store.set('wordDay', ''); return showWord(true); }
+  if (t.dataset.act === 'finish' || t.id === 'rback') return history.back();
+  if (t.id === 'rnight') { setSetting('night', isNight() ? 'off' : 'on'); applyNight(); return toast(isNight() ? 'الصفحات الداكنة: تشغيل' : 'الصفحات الداكنة: إيقاف'); }
+  if (t.classList.contains('pg')) $('rbar').classList.toggle('hide');
 });
+// Android back button: close the menu or word card, leave the reader, then go home, then exit.
+window.onBack = function(){
+  if (document.body.classList.contains('menu')) { openMenu(false); return true; }
+  if ($('word').classList.contains('show')) { $('word').classList.remove('show'); return true; }
+  if (cur) { history.back(); return true; }
+  if (view !== 'fath') { go('fath'); return true; }
+  return false;
+};
+function route(){
+  var m = location.hash.match(/^#read\/(baqarah|hizb-[0-6])$/);
+  if (m) return openReader(m[1]);
+  if (cur) { closeReader(); if (window.pendingWeb) native('reload'); return; }
+  render();
+}
 window.addEventListener('hashchange', route);
-route();
-checkUpdate();
-// Hide the opening animation after it plays (about 4.5 seconds), or at once on tap.
-(function(){
-  var sp = document.getElementById('splash'), gone = false;
-  function hide(){ if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 400); }
+
+/* ───────────── Start ───────────── */
+(function start(){
+  view = VIEWS[store.get('view')] ? store.get('view') : 'fath';
+  if (!store.get('log')) {
+    var log = {}, k = todayKey(); log[k] = {};
+    if (isDone('baqarah')) log[k].b = 1;
+    if (isDone('hizb-'+now().getDay())) log[k].h = 1;
+    store.set('log', log);
+  }
+  var updated = location.hash === '#updated';
+  if (updated) history.replaceState(null, '', location.pathname);
+  route();
+  var sp = $('splash');
+  function afterSplash(){
+    if (updated) toast('✓ تم تحديث التطبيق');
+    showWord(false);
+    checkApk(offerApk);
+  }
+  if (!setting('intro') || updated) { sp.remove(); afterSplash(); return; }
+  var gone = false;
+  function hide(){ if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function(){ sp.remove(); afterSplash(); }, 450); }
   setTimeout(hide, 4300);
   sp.addEventListener('click', hide);
 })();
-
 </script>
 </body>
 </html>
